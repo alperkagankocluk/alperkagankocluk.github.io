@@ -105,7 +105,7 @@ const CONFIG = {
     enabled: true,                         // Fotoğraftan program özelliği (Aşama 2'de açacağız)
     model: "gemini-3.5-flash",              // Faturalandırma gerektirmeyen model
     recaptchaKey: "6Ld0xjcuAAAAAAb73EQGmI71Hmyoa0R4Qx-4MqfC",                       // App Check için reCAPTCHA "site key"
-    recaptchaType: "v3"                     // "v3" (klasik reCAPTCHA) veya "enterprise"
+    recaptchaType: "enterprise"                     // "v3" (klasik reCAPTCHA) veya "enterprise"
   }
 };
 /* ================================================================ */
@@ -245,7 +245,7 @@ function header(){const tabs=st.role==='koc'?[['bugun','Bugün'],['program','Pro
 function vLogin(){return `<div class="band"><div class="card login"><h2>${esc(CONFIG.SITE_NAME)}</h2><p class="demo">Koçunuzun verdiği kullanıcı adı ve şifreyle giriş yapın.</p>
   <form id="lf" class="form"><label>Kullanıcı adı<input name="u" autocomplete="username" autocapitalize="none" required></label><label>Şifre<input type="password" name="p" autocomplete="current-password" required></label>
   <p class="err">${esc(st.err||'')}</p><button class="btn pri" ${st.busy?'disabled':''}>Giriş yap</button></form>
-  <button class="link" data-act="gosetup">İlk kurulum (sadece koç, bir kez)</button></div></div>`}
+  ${location.hash==='#kurulum'?'<button class="link" data-act="gosetup">İlk kurulum (sadece koç, bir kez)</button>':''}</div></div>`}
 function vSetup(){return `<div class="band"><div class="card login"><h2>Koç hesabını oluştur</h2><p class="demo">Bu adım sadece bir kez yapılır. Kurulumdan sonra başka kimse koç olamaz.</p>
   <form id="sf" class="form"><label>Kullanıcı adınız<input name="u" autocapitalize="none" required></label><label>Şifreniz (en az 6 karakter)<input type="password" name="p" minlength="6" required></label>
   <p class="err">${esc(st.err||'')}</p><button class="btn pri" ${st.busy?'disabled':''}>Koç hesabını oluştur</button></form><button class="link" data-act="gologin">Girişe dön</button></div></div>`}
