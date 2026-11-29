@@ -105,6 +105,11 @@ details.subj[open]>summary{border-bottom:1.5px solid var(--line)}
 .hello{background:var(--gr);color:var(--bg);border-radius:16px;padding:20px;margin-bottom:18px}
 .hello h2{font-size:clamp(22px,3vw,28px)}.hello p{margin:.4em 0 0}
 .wel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.bdg{border:1.5px dashed var(--line);border-radius:14px;padding:10px;text-align:center;display:grid;gap:2px;justify-items:center;background:var(--bg);color:var(--mute)}
+.bdg .bi{font-size:30px;filter:grayscale(1);opacity:.45;line-height:1.2}.bdg b{font-size:14px;color:var(--ink)}.bdg small{font-size:12px;line-height:1.3}.bdg .prog{width:100%;height:6px}
+.bdg.on{border-style:solid;border-color:var(--red);background:var(--card)}.bdg.on .bi{filter:none;opacity:1}
+@media(prefers-reduced-motion:no-preference){.bdg.on .bi{transition:transform .2s}.bdg.on:hover .bi{transform:scale(1.15) rotate(-6deg)}}
 .wel div{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.wel b{display:block;font-size:15px;color:var(--red)}
 .dy{display:grid;grid-template-columns:minmax(0,1.4fr) 70px 70px 70px;gap:6px;align-items:center;font-size:14px}
 .dy input{min-height:40px;padding:4px 8px;text-align:right}
@@ -249,7 +254,7 @@ function subWeek(){
   const sid=st.sid;
   if(!st.sdoc||st.sdoc._id!==sid){st.reports={};st.exams=[];st.sdoc=null;st.meta={};st.topics={};st.wrongs=[]}
   unsWeek.push(onSnapshot(query(scol(sid,'tasks'),where('d','>=',m),where('d','<=',add(m,6))),s=>{st.tasks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));render()},fail));
-  unsWeek.push(onSnapshot(query(scol(sid,'days'),where('d','>=',m),where('d','<=',add(m,6))),s=>{s.forEach(d=>st.days[sid+'|'+d.id]=d.data());render()},fail));
+  unsWeek.push(onSnapshot(scol(sid,'days'),s=>{s.forEach(d=>st.days[sid+'|'+d.id]=d.data());render()},fail));
   unsWeek.push(onSnapshot(sref(sid,'days',TODAY),s=>{if(s.exists())st.days[sid+'|'+TODAY]=s.data();render()},fail));
   unsWeek.push(onSnapshot(scol(sid,'reports'),s=>{st.reports={};s.forEach(d=>st.reports[d.id]=d.data());render()},fail));
   unsWeek.push(onSnapshot(scol(sid,'exams'),s=>{st.exams=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
@@ -328,6 +333,7 @@ function karneText(name,m){const ks=DN.map((_,i)=>add(m,i)),mins=ks.map(k=>dayIn
     `📈 Günlük: ${ks.map((k,i)=>DN[i]+' '+(mins[i]?(mins[i]/60).toLocaleString('tr-TR',{maximumFractionDigits:1})+'s':'–')).join(' · ')}`];
   if(t.length)L.push(`✅ Program tamamlama: *%${Math.round(dn/t.length*100)}* (${dn}/${t.length} görev)`);
   L.push(`📝 Gün sonu raporu: ${reps}/7 gün`);
+  {const bl=badgeList(),wk=bl.filter(b=>b.at&&b.at>=m&&b.at<=add(m,6));if(bl.some(b=>b.on))L.push(`🏅 Rozetler: ${bl.filter(b=>b.on).length}/${bl.length}${wk.length?` · bu hafta kazandıkları: ${wk.map(b=>b.ic+' '+b.name).join(', ')}`:''}`)}
   {const a=tPct('TYT'),b=tPct('AYT');if(a.ticks||b.ticks)L.push(`📚 Konu takibi: TYT %${a.p}${b.n?` · AYT %${b.p}`:''}`)}
   ex.forEach(x=>{const p=prevOf(st.exams,x);L.push(`📊 ${etype(x)} denemesi: *${fN(total(x))} net*${p?` (${sign(total(x)-total(p))})`:''}`)});
   const s=streak(st.reports);if(s>1)L.push(`🔥 ${s} gündür üst üste rapor`);
@@ -474,12 +480,47 @@ function parentHello(){const n=stuName().split(' ')[0]||'Öğrenciniz',i=dayInfo
    <div class="wel"><div><b>Canlı durum</b>Çalışıyor mu, molada mı; o an görürsünüz.</div><div><b>Günlük program</b>Koçun verdiği görevler ve tikleri.</div><div><b>Gün sonu raporu</b>Her akşam WhatsApp'ınıza da gelir.</div><div><b>Denemeler</b>Net gelişimi ve ders ders değişim.</div><div><b>Konular</b>TYT–AYT konularında nerede olduğu.</div><div><b>Haftalık karne</b>Pazar akşamı haftanın özeti.</div></div>
    <button class="btn pri" data-act="welok">Anladım, başlayalım</button></div>`:''}
   <div class="hello"><h2>${greet()}! ${esc(n)} bugün ${i.min?`<span>${hm(i.min)}</span> çalıştı`:'henüz çalışmaya başlamadı'}${t.length?` ve programının %${Math.round(d/t.length*100)}'ini tamamladı`:''}.</h2>
-  <p>Bu hafta toplam <b>${hm(wk)}</b>${lt?` · Son TYT: <b>${fN(total(lt))} net</b>`:''}${tp.ticks?` · TYT konuları: <b>%${tp.p}</b>`:''}${s>1?` · 🔥 ${s} günlük rapor serisi`:''}</p></div>`}
+  <p>Bu hafta toplam <b>${hm(wk)}</b>${lt?` · Son TYT: <b>${fN(total(lt))} net</b>`:''}${tp.ticks?` · TYT konuları: <b>%${tp.p}</b>`:''}${s>1?` · 🔥 ${s} günlük rapor serisi`:''}${(()=>{const n=badgeList().filter(b=>b.on).length;return n?` · 🏅 ${n} rozet`:''})()}</p></div>`}
 function reminders(){const h=new Date().getHours();if(h<20)return '';const miss=st.students.filter(x=>!st.ov[x.id]?.rep);if(!miss.length)return `<div class="box" style="border-color:var(--on)"><b>👏 Bugün herkes gün sonu raporunu gönderdi.</b></div>`;
   return `<div class="box"><h3>Rapor göndermeyenler (${miss.length})</h3><p class="demo">Saat 20:00'den sonra rapor göndermeyen öğrenciler. Tek dokunuşla WhatsApp'tan hatırlatın.</p><div class="row">${miss.map(x=>{const nm=x.name.split(' ')[0],started=(st.days[x.id+'|'+TODAY]?.sessions||[]).length>0;
    const txt=`Merhaba ${nm} 👋 Bugünkü gün sonu raporunu henüz göremedim. Sayacını kapatıp raporunu gönderir misin? 📚\n${SITE}`;
    return `<a class="btn sm wa" href="${esc(waUrl(tel(x.stel),txt))}" target="_blank" rel="noopener">${esc(nm)}${started?'':' · bugün hiç başlamadı'}</a>`}).join('')}</div>
    ${miss.some(x=>!tel(x.stel))?'<p class="demo">Telefonu kayıtlı olmayan öğrencide WhatsApp\'ta kişiyi siz seçersiniz. Program › Öğrenci bilgileri\'nden ekleyebilirsiniz.</p>':''}</div>`}
+
+/* ---------------- rozetler ---------------- */
+const BADGES=[
+ ['ilk','🚀','İlk adım','Sayaçla ilk kez çalış',d=>d.sessions,1],
+ ['s10','⏱️','10 saat','Toplam 10 saat çalış',d=>d.hours,10],['s50','🔥','50 saat','Toplam 50 saat çalış',d=>d.hours,50],
+ ['s100','💯','100 saat','Toplam 100 saat çalış',d=>d.hours,100],['s250','🏔️','250 saat','Toplam 250 saat çalış',d=>d.hours,250],['s500','👑','500 saat','Toplam 500 saat çalış',d=>d.hours,500],
+ ['mar','🏃','Maratoncu','Bir günde 6 saat çalış',d=>d.maxDay,6],['sab','🌅','Erkenci','Sabah 07:00\'den önce çalışmaya başla',d=>d.early,1],
+ ['r3','📅','3 gün seri','3 gün üst üste rapor gönder',d=>d.best,3],['r7','🗓️','7 gün seri','7 gün üst üste rapor gönder',d=>d.best,7],
+ ['r14','⚡','14 gün seri','14 gün üst üste rapor gönder',d=>d.best,14],['r30','🏆','30 gün seri','30 gün üst üste rapor gönder',d=>d.best,30],
+ ['tam','✅','Tam gün','Bir günün bütün görevlerini bitir (en az 3)',d=>d.fullDay,1],['hafta','🌟','Kusursuz hafta','Haftanın bütün görevlerini bitir (en az 10)',d=>d.perfectWeek,1],
+ ['d1','📝','İlk deneme','İlk denemeni gir',d=>d.exams,1],['d10','📚','10 deneme','10 deneme gir',d=>d.exams,10],['d25','🧾','25 deneme','25 deneme gir',d=>d.exams,25],
+ ['rekor','📈','Rekor','Kendi TYT rekorunu kır',d=>d.record,1],['zip','🦘','+10 net','Bir sonraki denemede 10 net artır',d=>d.jump,10],['hedef','🎯','Hedefte','Hedef TYT netini yakala',d=>d.goal,1],
+ ['k1','📖','İlk konu','Bir konuyu Konu–Soru–Tekrar ile bitir',d=>d.full,1],['k25','📘','25 konu','25 konuyu tamamen bitir',d=>d.full,25],['k100','🧠','100 konu','100 konuyu tamamen bitir',d=>d.full,100],
+ ['ders','🎓','Ders bitti','Bir dersin bütün konularını bitir',d=>d.subj,1],
+ ['y10','🗂️','Defterci','Yanlış defterine 10 soru ekle',d=>d.wrongs,10],['y25','💪','Hata avcısı','25 yanlışı tekrar çöz',d=>d.solved,25]];
+function badgeStats(){const sid=st.sid,pre=sid+'|';let hours=0,maxDay=0,sessions=0,early=0;
+  for(const k in st.days){if(!k.startsWith(pre))continue;const dd=st.days[k],m=dayInfo(sid,k.slice(pre.length)).min;hours+=m;maxDay=Math.max(maxDay,m);
+    (dd.sessions||[]).forEach(x=>{sessions++;if(new Date(x.s).getHours()<7)early=1})}
+  const ks=Object.keys(st.reports).sort();let best=0,run=0,prev=null;ks.forEach(k=>{run=prev&&add(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k});
+  const byDay={};st.tasks.forEach(t=>{(byDay[t.d]??=[]).push(t)});const fullDay=Object.values(byDay).some(l=>l.length>=3&&l.every(t=>t.done))?1:0;
+  const perfectWeek=st.tasks.length>=10&&st.tasks.every(t=>t.done)?1:0;
+  const ty=examsOf(st.exams,'TYT').map(total);let record=0,jump=0;ty.forEach((v,i)=>{if(i>=2&&v>Math.max(...ty.slice(0,i)))record=1;if(i)jump=Math.max(jump,v-ty[i-1])});
+  const goal=+st.meta?.hedefTyt&&ty.some(v=>v>=+st.meta.hedefTyt)?1:0;
+  let full=0,subj=0;['TYT','AYT'].forEach(ex=>tSubs(ex).forEach(s=>{const x=tStat(ex,s);full+=x.full;if(x.n&&x.full===x.n)subj=1}));
+  return{hours:hours/60,maxDay:maxDay/60,sessions,early,best,fullDay,perfectWeek,exams:st.exams.length,record,jump,goal,full,subj,wrongs:st.wrongs.length,solved:st.wrongs.filter(w=>w.solved).length}}
+function badgeList(){const d=badgeStats(),got=st.meta?.badges||{};return BADGES.map(([id,ic,name,desc,f,goal])=>{const v=f(d);return{id,ic,name,desc,goal,v,on:!!got[id]||v>=goal,at:got[id]}})}
+function badgeGrid(compact){const l=badgeList(),n=l.filter(b=>b.on).length;
+  return `<div class="card"><div class="row sp"><h2>🏅 Rozetler</h2><span class="ok">${n} / ${l.length}</span></div>
+  <div class="badges">${l.filter(b=>!compact||b.on).map(b=>`<div class="bdg${b.on?' on':''}" title="${esc(b.desc)}"><span class="bi">${b.ic}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>
+   ${b.on?(b.at?`<small class="up">${esc(short(b.at))}</small>`:''):`<div class="prog" style="margin:4px 0 0"><i style="width:${Math.min(100,b.v/b.goal*100)}%"></i></div><small>${fN(Math.floor(Math.min(b.v,b.goal)*10)/10)} / ${b.goal}</small>`}</div>`).join('')||'<p class="empty">Henüz rozet yok.</p>'}</div></div>`}
+let bTimer=null;
+function checkBadges(){if(!st.sid||!['ogrenci','koc'].includes(st.role)||!st.sdoc)return;clearTimeout(bTimer);bTimer=setTimeout(()=>{
+  const got=st.meta?.badges||{},neu=badgeList().filter(b=>b.on&&!b.at&&!got[b.id]);if(!neu.length)return;const add={};neu.forEach(b=>add[b.id]=TODAY);
+  st.meta={...st.meta,badges:{...got,...add}};setDoc(sref(st.sid,'meta','profile'),{badges:add},{merge:true}).catch(()=>{});
+  if(st.role==='ogrenci')toast((neu.length>1?`🏅 ${neu.length} yeni rozet! `:'🏅 Yeni rozet: ')+neu.map(b=>b.ic+' '+b.name).join(', '))},1500)}
 
 /* ---------------- ekranlar ---------------- */
 function header(){const tabs=st.role==='koc'?[['bugun','Bugün'],['program','Program'],['denemeler','Denemeler'],['konular','Konular'],['yanlis','Yanlışlar'],['ogrenciler','Öğrenciler']]
@@ -520,7 +561,7 @@ function vStudent(){const s=streak(st.reports),we=dow(TODAY)>=4&&!st.exams.some(
   ${we?`<div class="card" style="margin-top:18px"><b>📊 Hafta sonu deneme zamanı.</b> Denemeni çözdüysen <button class="link" data-act="tab" data-k="denemeler">Denemeler</button> sekmesinden gir.</div>`:''}
   <h2 style="margin-top:22px">${esc(nice(st.day))}</h2>${week()}
   <div class="card">${kpis()}${taskList('ogrenci')}</div>${reportCard('ogrenci')}
-  </section><aside>${s>1?`<div class="card"><h2>🔥 ${s} günlük seri</h2><p class="demo">Her gün raporunu gönder, seriyi bozma!</p></div>`:''}<div class="card"><h2>Bu hafta</h2>${bars()}</div></aside></div></main>`}
+  </section><aside>${s>1?`<div class="card"><h2>🔥 ${s} günlük seri</h2><p class="demo">Her gün raporunu gönder, seriyi bozma!</p></div>`:''}<div class="card"><h2>Bu hafta</h2>${bars()}</div>${badgeGrid(true)}</aside></div></main>`}
 
 function vParent(){const s=sum(st.day),i=dayInfo(st.sid,st.day),p=s.n?Math.round(s.done/s.n*100):0,m=monday(st.day);
   return `<main class="band"><div class="wrap">${parentHello()}</div><div class="wrap grid"><section>${liveCard(st.sid,'veli',stuName())}
@@ -570,7 +611,7 @@ function vProgram(){if(!st.sid)return vToday();const sd=st.sdoc||{},ps=sd.phones
   <form class="form" data-f="lesson" data-key="les${esc(st.sid)}"><label>Gün<select name="w">${DL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label><label>Saat<input type="time" name="time" required></label>
   <label>Ders<select name="sub">${SUBS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Öğretmen / yer<input name="teacher" placeholder="isteğe bağlı"></label><button class="btn pri wide">Özel ders ekle</button></form></div>
   <div class="card"><h2>Veliye not</h2><p class="demo">Velinin ekranında görünür.</p><form data-f="cnote" data-key="cn${esc(st.sid)}"><textarea name="note">${esc(sd.note||'')}</textarea><button class="btn pri" style="margin-top:10px">Notu kaydet</button></form></div>
-  ${profileCard(false)}
+  ${profileCard(false)}${badgeGrid(true)}
   <div class="card"><h2>Öğrenci bilgileri</h2><form class="form" data-f="info" data-key="info${esc(st.sid)}">
   <label class="wide">Ad soyad<input name="name" value="${esc(sd.name||'')}" required></label><label>Sınıf<input name="cls" value="${esc(sd.cls||'')}"></label>
   <label>Alan<select name="alan">${Object.entries(ALAN).map(([k,v])=>`<option value="${k}" ${(sd.alan||'SAY')===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -613,10 +654,10 @@ function render(){
   if(st.screen==='loading')h='<p class="band">Yükleniyor…</p>';
   else if(st.screen==='login')h=vLogin();else if(st.screen==='setup')h=vSetup();
   else if(st.screen==='noprofile')h=`<div class="band"><div class="card login"><h2>Hesap bulunamadı</h2><p>Bu kullanıcıya bağlı bir öğrenci yok. Koçunuzla iletişime geçin.</p><p class="err">${esc(st.err||'')}</p><button class="btn" data-act="out">Çıkış</button></div></div>`;
-  else{const t=st.tab;h=header()+(t==='denemeler'?vExams():t==='konular'?vTopics():t==='yanlis'?vWrongs():t==='profil'?`<main class="band"><div class="wrap" style="max-width:720px">${profileCard(st.role==='ogrenci')}</div></main>`
+  else{const t=st.tab;h=header()+(t==='denemeler'?vExams():t==='konular'?vTopics():t==='yanlis'?vWrongs():t==='profil'?`<main class="band"><div class="wrap grid"><section>${profileCard(st.role==='ogrenci')}</section><aside>${badgeGrid(false)}</aside></div></main>`
     :st.role==='ogrenci'?vStudent():st.role==='veli'?vParent():t==='program'?vProgram():t==='ogrenciler'?vStudents():vToday())}
   if(st.zoom)h+=`<div class="zoom" data-act="unzoom"><img src="${esc(st.zoom)}" alt="Soru fotoğrafı"></div>`;
-  root.innerHTML=h;restoreForms(snap);drawCharts();exCalc();
+  root.innerHTML=h;restoreForms(snap);if(st.screen==='app')checkBadges();drawCharts();exCalc();
 }
 function tick(){const n=Date.now();document.querySelectorAll('[data-live=since]').forEach(e=>e.textContent=hm((n-+e.dataset.ts)/60000));
   document.querySelectorAll('[data-live=total]').forEach(e=>e.textContent=hm(dayInfo(e.dataset.key,TODAY).min))}
