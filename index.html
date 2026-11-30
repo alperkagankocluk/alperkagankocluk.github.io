@@ -265,6 +265,31 @@ TOPICS.O7=[
   ['Sosyal Bilgiler',T('Birey ve Toplum|Evimiz Dünya|Ortak Mirasımız|Yaşayan Demokrasimiz|Hayatımızdaki Ekonomi|Teknoloji ve Sosyal Bilimler')],
   ['Din Kültürü',T('Melek ve Ahiret İnancı|Hac ve Kurban|Ahlaki Davranışlar|Allah\'ın Kulu ve Elçisi: Hz. Muhammed|İslam Düşüncesinde Yorumlar')],
   ['İngilizce',T('Okul ve Sınıf Hayatı|Kişisel Hayat|Aile ve Ev|Mahalle ve Şehir|Dünya ve Kültürler|Doğa ve Çevre|Gelecek ve Evren|Kelime ve Okuma')]];
+/* YKS 2028+ (Türkiye Yüzyılı Maarif Modeli) konu listeleri: 9, 10 ve 11. sınıflar için. MEB öğretim programlarına göre hazırlandı;
+   ÖSYM resmî 2028 kapsamını açıklayınca güncellenecek. Sıra değiştirilmez, yeni konu sona eklenir. */
+const TPK=(ex,n)=>TOPICS[ex].find(x=>x[0]===n)[1];
+TOPICS.T28=[
+  ['Türkçe',[...TPK('TYT','Türkçe'),'Uzun Metin ve Bağlam Okuma','Grafik, Tablo ve Görsel Yorumlama']],
+  ['Matematik',T('Üslü Sayılar|Köklü Sayılar|Sayı Kümeleri|Mutlak Değer|İşlem Özellikleri|Mantık|Cebirsel İfadeler|Doğrusal Fonksiyon|Parçalı Fonksiyon|Mutlak Değer Fonksiyonu|Doğrusal Denklem ve Eşitsizlikler|Mutlak Değerli Denklem ve Eşitsizlikler|Asal Çarpanlar ve Bölenler|EBOB - EKOK|Bölünebilme|Gerçek Sayılarda Tanımlı Fonksiyonlar|Karesel Fonksiyonlar|Karekök Fonksiyonlar|Rasyonel Fonksiyonlar|Ters Fonksiyonlar|Denklem ve Eşitsizlikler|Sayma Stratejileri|Algoritma ve Algoritmik Yapı|İstatistiksel Araştırma Süreci|Olasılık|Koşullu Olasılık ve Bayes Teoremi|Bağlamlı Problemler')],
+  ['Geometri',T('Üçgende Açı ve Kenar|Eşlik ve Benzerlik|Dik Üçgende Trigonometrik Oranlar ve Özdeşlikler|Üçgende Yardımcı Elemanlar|Üçgende Alan|Sinüs ve Kosinüs Teoremleri|Analitik İnceleme')],
+  ['Fizik',T('Fizik Bilimine Giriş|Vektörler|Hareket ve Hareket Türleri|Basınç|Isı ve Sıcaklık|Bir Boyutta Sabit Hızlı Hareket|Serbest Düşme|İki Boyutta Hareket|İş, Enerji ve Güç|Elektrik|Dalgalar')],
+  ['Kimya',T('Kimya Hayattır|Periyodik Tablo|Etkileşimler|Sürdürülebilirlik (9. sınıf)|Kimyasal Tepkimeler|Mol Kavramı|Gazlar|Çözeltiler|Sürdürülebilirlik (10. sınıf)')],
+  ['Biyoloji',T('Biyoloji Bilimi ve Bilimsel Yöntem|Canlıların Ortak Özellikleri|Canlıların Sınıflandırılması|Moleküller|Hücre|Hücre Zarından Madde Geçişi|Enerjinin Önemi|Fotosentez ve Kemosentez|Sindirim|Hücresel Solunum|Fermantasyon|Ekosistem|Komünite ve Popülasyon|Madde ve Enerji Akışı|Madde Döngüleri')],
+  ['Tarih',T('Tarih Bilimi|Eski Çağ Medeniyetleri|Orta Çağ Medeniyetleri|Türkistan\'dan Türkiye\'ye|Beylikten Devlete Osmanlı|Cihan Devleti Osmanlı|Millî Mücadele ve Atatürkçülük')],
+  ['Coğrafya',T('Coğrafya Bilimi ve Coğrafi Bakış|Harita Okuryazarlığı|Mekânsal Bilgi Teknolojileri|İklim Sistemi|Doğal Sistemler ve Süreçler|Nüfus Dinamikleri|Beşerî Sistemler ve Süreçler|Ekonomik Faaliyetler ve Etkileri|Afetler ve Sürdürülebilir Çevre|Bölgeler, Ülkeler ve Küresel Bağlantılar')],
+  ['Felsefe Grubu',T('Felsefenin Doğası|Felsefe, Mantık ve Argümantasyon|Varlık Felsefesi|Bilgi Felsefesi|Ahlak Felsefesi|Estetik ve Sanat Felsefesi|Siyaset Felsefesi|Din Felsefesi|Bilim Felsefesi')],
+  ['Din Kültürü',[...TPK('TYT','Din Kültürü')]]];
+TOPICS.A28=[
+  ['Matematik',T('İki Nicel Değişkenli Veriler ve Korelasyon|Trigonometrik Fonksiyonlar ve Birim Çember|Radyan ve Trigonometrik Denklemler|Üstel Fonksiyonlar|Logaritmik Fonksiyonlar ve e Sayısı|Üstel ve Logaritmik Denklem-Eşitsizlikler|Fonksiyonlarda Bileşke ve Dört İşlem|Aritmetik ve Geometrik Diziler|Polinom Fonksiyonlar|Rasyonel Fonksiyonlar|Limit ve Süreklilik|Türev|Türevin Geometrik Yorumu ve Uygulamaları|Hazır Verilerle İstatistiksel Araştırma')],
+  ['Geometri',T('Dörtgenler ve Özel Dörtgenler|Çokgenler|Çemberin Elemanları ve Açılar|Açı, Kiriş ve Teğet Özellikleri|Daire ve Daire Dilimi|Prizma ve Silindir|Piramit ve Koni|Küre')],
+  ['Fizik',T('Kuvvet ve Hareket (11. sınıf)|Elektrik ve Manyetizma|Optik|Kuvvet ve Hareket (12. sınıf)|Enerji|Dalgalar (12. sınıf)|Madde ve Doğası')],
+  ['Kimya',T('Tepkimelerde Enerji ve Bağ Enerjisi|Standart Oluşum Entalpisi|Tepkime Hızı|Kimyasal Denge|Asit-Baz Çözeltileri ve pH|Titrasyon|Çözünürlük Dengesi|Sürdürülebilirlik (Yeşil Hidrojen, Nanoteknoloji)|Redoks ve Elektrokimya|Organik Kimya|Yeşil Kimya')],
+  ['Biyoloji',T('Bitkilerde Hormonlar ve Hareketler|Duyu Reseptörleri|Sinir Sistemi ve Refleks|Kas Kasılması|Bağışıklık|Homeostazi ve Geri Bildirim|Endokrin Sistem|Dolaşım, Solunum ve Boşaltımda Denge|Üreme|Gen ve Kalıtım')],
+  ['Edebiyat',T('Türk Edebiyatının Dönemleri|Halk Edebiyatı|Divan Edebiyatı ve Nazım Biçimleri|Tanzimat Edebiyatı|Millî Edebiyat|Modern Türk Şiiri|Şiir Bilgisi ve Söz Sanatları|Bir Diyeceğim Var! (Karagöz, Mektup, Dilekçe, Fiilimsiler)|Kültür Yolculuğu|Yaşamın İzinde|Hayatın Aynası|Benim Yolculuğum|Toplumun Ahengi|Hayatın Dengesi|Hayalimdeki Yarın')],
+  ['Tarih',T('Tarih Bilimi ve İlk Medeniyetler|Türkistan\'dan Türkiye\'ye|Osmanlı Kuruluş ve Cihan Devleti|Değişen Dünyada Osmanlı (1683-1789)|Dönüşüm Sürecinde Osmanlı (1789-1908)|Savaşlar Sarmalında Osmanlı (1908-1918)|Millî Mücadele ve Atatürkçülük (12. sınıf)|Çağdaş Türk ve Dünya Tarihi (12. sınıf)')],
+  ['Coğrafya',T('Coğrafyanın Doğası|Mekânsal Bilgi Teknolojileri|Doğal Sistemler ve Süreçler|Beşerî Sistemler ve Süreçler|Ekonomik Faaliyetler ve Etkileri|Afetler ve Sürdürülebilir Çevre|Bölgeler, Ülkeler ve Küresel Bağlantılar|12. Sınıf Coğrafya Temaları')],
+  ['Felsefe Grubu',T('Çevre Sorunları ve Felsefe|Teknoloji ve Hayat|Akıl ve İnanç|Edebiyat ve Felsefe|Hayatın Anlamı|Hukuk ve Felsefe|Psikoloji|Sosyoloji|Mantık')],
+  ['Din Kültürü',[...TPK('AYT','Din Kültürü')]]];
 const AYT_FOR={SAY:['Matematik','Geometri','Fizik','Kimya','Biyoloji'],EA:['Matematik','Geometri','Edebiyat','Tarih','Coğrafya'],'SÖZ':['Edebiyat','Tarih','Coğrafya','Felsefe Grubu','Din Kültürü'],'DİL':[]};
 
 
@@ -283,9 +308,11 @@ const SUBS=()=>isY()?SUBS_Y:SUBS_O.filter(x=>x!==(LV()==='lgs'?'Sosyal Bilgiler'
 const EXT=()=>isY()?['TYT','AYT']:['LGS'];
 const PE=()=>EXT()[0];
 const exTy=()=>EXT().includes(st.exType)?st.exType:PE();
-const TEX=()=>isY()?['TYT','AYT']:LV()==='lgs'?['LGS']:[gradeOf(curSd())===7?'O7':'O6'];
+const isM=()=>isY()&&[9,10,11].includes(gradeOf(curSd()));
+const mYear=()=>2028+(11-gradeOf(curSd()));
+const TEX=()=>isM()?['T28','A28']:isY()?['TYT','AYT']:LV()==='lgs'?['LGS']:[gradeOf(curSd())===7?'O7':'O6'];
 const tEx=()=>TEX().includes(st.tExam)?st.tExam:TEX()[0];
-const texLbl=ex=>ex==='O6'?'6. sınıf':ex==='O7'?'7. sınıf':ex;
+const texLbl=ex=>ex==='T28'?'TYT':ex==='A28'?'AYT':ex==='O6'?'6. sınıf':ex==='O7'?'7. sınıf':ex;
 const exLbl=ty=>ty==='LGS'&&LV()==='orta'?'Deneme':ty;
 const wDiv=ty=>ty==='LGS'?3:4;
 const gKey=ty=>ty==='AYT'?'hedefAyt':ty==='LGS'?'hedefLgs':'hedefTyt';
@@ -369,7 +396,7 @@ function subOverview(){
 let authGen=0;
 A.onAuthStateChanged(auth,async u=>{
   const gen=++authGen;clearSubs();
-  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,role:null,profile:null,students:[],sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
+  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,mClosed:false,mOpen:false,mStep:0,role:null,profile:null,students:[],sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
   if(!u){st.screen=st.screen==='setup'?'setup':'login';return render()}
   st.screen='loading';render();
   try{
@@ -529,12 +556,13 @@ function drawCharts(){ros.forEach(r=>r.disconnect());ros.length=0;
 
 /* ---------------- konu takibi ---------------- */
 const bits=n=>(n&1)+(n>>1&1)+(n>>2&1);
-const tSubs=ex=>TOPICS[ex].map((s,si)=>({name:s[0],si,list:s[1]})).filter(s=>ex!=='AYT'||(AYT_FOR[alanOf()]||[]).includes(s.name));
+const tSubs=ex=>TOPICS[ex].map((s,si)=>({name:s[0],si,list:s[1]})).filter(s=>(ex!=='AYT'&&ex!=='A28')||(AYT_FOR[alanOf()]||[]).includes(s.name));
 const tStat=(ex,s)=>{let ticks=0,full=0,konu=0;s.list.forEach((_,ti)=>{const n=st.topics[ex+s.si+'_'+ti]||0;ticks+=bits(n);if(n===7)full++;if(n&1)konu++});return{n:s.list.length,ticks,full,konu,p:Math.round(ticks/(s.list.length*3)*100)}};
 const tPct=ex=>{let n=0,t=0;tSubs(ex).forEach(s=>{const x=tStat(ex,s);n+=x.n;t+=x.ticks});return{n,ticks:t,p:n?Math.round(t/(n*3)*100):0}};
 function vTopics(){const ex=tEx(),ro=st.role==='veli',subs=tSubs(ex),all=tPct(ex);let full=0,konu=0,n=0;subs.forEach(s=>{const x=tStat(ex,s);full+=x.full;konu+=x.konu;n+=x.n});
   return `<main class="band"><div class="wrap"><div class="card"><div class="row sp"><div><h2>Konu takip çizelgesi</h2><p class="demo">${ro?'Öğrencinin işaretlediği konular.':'Her konu için üç adımı işaretle: <b>Konu</b> çalışıldı, <b>Soru</b> çözüldü, <b>Tekrar</b> yapıldı. Üçü de bitince konu yeşile döner.'}</p></div>
-  <div class="row">${TEX().map(k=>`<button class="tab" data-act="texam" data-k="${k}" aria-pressed="${ex===k}">${k==='AYT'?'AYT · '+esc(ALAN[alanOf()]||''):texLbl(k)}</button>`).join('')}</div></div>
+  <div class="row">${TEX().map(k=>`<button class="tab" data-act="texam" data-k="${k}" aria-pressed="${ex===k}">${k==='AYT'||k==='A28'?'AYT · '+esc(ALAN[alanOf()]||''):texLbl(k)}</button>`).join('')}</div></div>
+  ${isM()?`<p class="demo" style="margin-top:10px">🆕 <b>${mYear()} YKS · Maarif Modeli</b> konuları. MEB öğretim programlarına göre hazırlandı; ÖSYM resmî kapsamı açıklayınca güncellenecek. <button class="link" data-act="mreplay">Neler değişti?</button></p>`:''}
   ${!subs.length?'<p class="empty">Bu alan için AYT konu listesi yok.</p>':`<div class="row" style="gap:22px;margin-top:14px"><div class="ring" style="--p:${all.p}"><span>%${all.p}</span></div>
   <div class="kpis" style="flex:1;margin:0"><div><small>Konusu çalışılan</small><b>${konu} / ${n}</b></div><div><small>Tamamen biten</small><b>${full} / ${n}</b></div><div><small>Kalan konu</small><b>${n-full}</b></div></div></div>
   <div class="tgrid">${subs.map(s=>{const x=tStat(ex,s);return `<button class="tsub${x.p===100?' full':''}" data-act="topen" data-k="${ex+s.si}"><b>${esc(s.name)}</b><span class="pct">%${x.p}</span><div class="prog" style="margin:0"><i style="width:${x.p}%"></i></div><small class="no">${x.full}/${x.n} konu bitti</small></button>`}).join('')}</div>
@@ -630,7 +658,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const YKS={tyt:new Date(2027,5,19,10,15),ayt:new Date(2027,5,20,10,15),bas:new Date(2027,1,4),basSon:new Date(2027,2,2,23,59)};
 const LGS_D=new Date(2027,5,13,9,30);
 const cdLeft=(to=YKS.tyt)=>{const ms=Math.max(0,to-Date.now());return{ms,d:Math.floor(ms/864e5),h:Math.floor(ms/36e5)%24,m:Math.floor(ms/6e4)%60}};
-function countdown(big,lv='yks'){if(lv==='orta')return '';if(lv==='lgs')return cdLgs(big);const c=cdLeft();if(!c.ms)return `<div class="cd"><h2>Sınav zamanı! Başarılar 🍀</h2></div>`;
+function countdown(big,lv='yks'){if(lv==='orta')return '';if(lv==='m')return big?`<div class="cd"><div class="row sp"><div><p class="cdt">Hedef sınav</p><h2 style="margin:4px 0">${mYear()} YKS</h2><p class="cdt">Maarif Modeli kuşağı · Tarih, ÖSYM'nin ${mYear()} takvimiyle açıklanacak</p></div><button class="btn sm gh" data-act="mreplay" style="color:inherit">Neler değişti?</button></div></div>`:`<div class="cd mini"><span>Hedef:</span><b>${mYear()}</b><span>YKS</span></div>`;if(lv==='lgs')return cdLgs(big);const c=cdLeft();if(!c.ms)return `<div class="cd"><h2>Sınav zamanı! Başarılar 🍀</h2></div>`;
   const wk=Math.floor(c.d/7),now=new Date(),bas=now<YKS.basSon?(now<YKS.bas?`YKS başvuruları 4 Şubat – 2 Mart 2027 arasında.`:`YKS başvuruları devam ediyor, son gün 2 Mart 2027!`):'';
   if(!big)return `<div class="cd mini"><span>YKS'ye</span><b data-cd="d">${c.d}</b><span>gün kaldı</span></div>`;
   return `<div class="cd"><div class="row sp"><div><p class="cdt">YKS'ye kalan süre</p><div class="cdn"><div><b data-cd="d">${c.d}</b><span>gün</span></div><div><b data-cd="h">${c.h}</b><span>saat</span></div><div><b data-cd="m">${c.m}</b><span>dakika</span></div></div></div>
@@ -657,8 +685,25 @@ const introKey=()=>'intro-'+st.role+'-'+(auth.currentUser?.uid||'');
 const introSeen=()=>{try{return !!localStorage.getItem(introKey())}catch{return true}};
 function introOverlay(){const L=INTRO[st.role];if(!L)return '';const i=Math.min(st.introStep||0,L.length-1),[ic,t,b]=L[i];
   return `<div class="intro" role="dialog" aria-modal="true" aria-label="Tanıtım"><div class="ibox"><div class="iic">${ic}</div><p class="cdt">${i+1} / ${L.length}</p><h2>${t}</h2><p>${b.replace('${SITE_NAME}',esc(CONFIG.SITE_NAME))}</p>
-  ${i===0?countdown(false,LV()):''}<div class="dots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+  ${i===0?countdown(false,isM()?'m':LV()):''}<div class="dots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
   <div class="row sp">${i?`<button class="btn gh" data-act="iprev">Geri</button>`:`<button class="link" data-act="iskip">Atla</button>`}<button class="btn pri" data-act="${i<L.length-1?'inext':'idone'}">${i<L.length-1?'İleri':'Başlayalım'}</button></div></div></div>`}
+
+/* ---------------- Maarif / YKS flash kartları ---------------- */
+function maarifCards(){const v=st.role==='veli',y=mYear(),g=gradeOf(curSd()),sen=v?'Öğrenciniz':'Sen';
+ return [
+  ['🧭',`${y} YKS: yeni dönemin ${g===11?'ilk':'yeni'} kuşağı`,`${sen} lisede <b>Türkiye Yüzyılı Maarif Modeli</b> ile ${v?'okuyor':'okuyorsun'} ve <b>${y} YKS</b>'ye bu programla ${v?'girecek':'gireceksin'}. ${g===11?'Bu modelle YKS\'ye girecek <b>ilk kuşak</b> sizsiniz.':'2028\'den itibaren YKS bu modele göre yapılacak.'} Birkaç kartta neyin değişip neyin değişmediğini anlatıyorum.`],
+  ['✅','Ne değişmiyor?',`MEB'in açıklamasına göre <b>sınav sistemi değişmiyor</b>: yine <b>TYT</b> ve <b>AYT</b> oturumları var, sorular yine <b>çoktan seçmeli</b>. Kesin soru sayıları ve dağılım ÖSYM'nin ${y} kılavuzunda açıklanacak; açıklanınca buraya ekleyeceğiz.`],
+  ['🔄','Ne değişiyor? Soru tipi',`Sorular <b>beceri ve bağlam temelli</b> olacak. Yani ezberi değil, bilgiyi <b>kullanmayı</b> ölçecek: uzun metinler, grafikler, tablolar, deney düzenekleri, günlük hayattan senaryolar. "Formülü biliyor musun?" yerine "Bu durumda ne olur, neden?" diye soracak.`],
+  ['📚','Sorular senin müfredatından',`Milli Eğitim Bakanı'nın sözüyle: <i>"Senin müfredatından soru soracağım."</i> Maarif programında bazı konuların yeri değişti, bazıları çıktı. Örneğin <b>integral</b> 12. sınıf Maarif matematik programında <b>yok</b>; trigonometri artık 10. sınıfta başlıyor. Eski kaynaklarla çalışırken buna dikkat.`],
+  ['🗂️',`${v?'Konu takibi':'Konularım'} sekmesi güncellendi`,`${v?'Öğrencinizin':'Senin'} konu takip çizelgen artık <b>Maarif programına göre</b>: TYT için 9–10. sınıf, AYT için 11–12. sınıf konuları. Liste MEB öğretim programlarından hazırlandı; ÖSYM resmî ${y} kapsamını açıklayınca güncellenecek.`],
+  ['🧠','Nasıl hazırlanmalı?',`<b>1.</b> Her gün uzun metin oku, paragraf çöz. <b>2.</b> Grafik ve tablo yorumlayan sorulara ağırlık ver. <b>3.</b> Konuyu çalışınca "neden?" diye sor, günlük hayatta nerede karşına çıktığını düşün. <b>4.</b> MEB'in yeni tip örnek sorularını (OGM Materyal, EBA, MEBİ) çöz. <b>5.</b> Her denemeden sonra yanlış defterini doldur.`],
+  ['💪',v?'Endişeye gerek yok':'Panik yok, plan var',v?`Bu değişiklik ülke genelinde aynı anda herkes için geçerli. Koç olarak programı yeni modele göre kuruyorum; gelişmeleri takip edip size buradan bildireceğim.`:`Bu değişiklik herkes için aynı anda geliyor; erken başlayan kazanır. Programını yeni modele göre ben kuruyorum, sen sadece her gün sayacını aç ve devam et. Yeni bir açıklama gelince ilk sen öğreneceksin. 🚀`]]}
+const mKey=()=>'maarif-'+st.role+'-'+(auth.currentUser?.uid||'');
+const mSeen=()=>{try{return !!localStorage.getItem(mKey())}catch{return true}};
+function maarifOverlay(){const L=maarifCards(),i=Math.min(st.mStep||0,L.length-1),[ic,t,b]=L[i];
+  return `<div class="intro" role="dialog" aria-modal="true" aria-label="Maarif Modeli ve YKS"><div class="ibox"><div class="iic">${ic}</div><p class="cdt">Maarif Modeli ve ${mYear()} YKS · ${i+1} / ${L.length}</p><h2>${t}</h2><p>${b}</p>
+  <div class="dots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+  <div class="row sp">${i?`<button class="btn gh" data-act="mprev">Geri</button>`:`<button class="link" data-act="mdone">Atla</button>`}<button class="btn pri" data-act="${i<L.length-1?'mnext':'mdone'}">${i<L.length-1?'İleri':'Anladım'}</button></div></div></div>`}
 
 /* ---------------- yardım ---------------- */
 function vHelp(){const p=st.role==='veli',cp=tel(CONFIG.COACH_PHONE);
@@ -691,7 +736,7 @@ function vHelp(){const p=st.role==='veli',cp=tel(CONFIG.COACH_PHONE);
    ['Şifremi unuttum / değiştirmek istiyorum',`Değiştirmek için sağ üstteki <b>Şifremi değiştir</b>. Unuttuysan koçuna yaz.`]];
   return `<main class="band"><div class="wrap" style="max-width:820px"><div class="card"><h2>Yardım</h2><p class="demo">Merak ettiğiniz sorunun üstüne dokunun.</p>
   ${Q.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
-  <div class="row" style="margin-top:16px"><button class="btn gh" data-act="replay">Tanıtımı tekrar izle</button>${cp?`<a class="btn wa" href="${esc(waUrl(cp,'Merhaba, '))}" target="_blank" rel="noopener">Koça WhatsApp'tan yaz</a>`:''}</div></div></div></main>`}
+  <div class="row" style="margin-top:16px"><button class="btn gh" data-act="replay">Tanıtımı tekrar izle</button>${isM()?`<button class="btn gh" data-act="mreplay">${mYear()} YKS'de neler değişti?</button>`:''}${cp?`<a class="btn wa" href="${esc(waUrl(cp,'Merhaba, '))}" target="_blank" rel="noopener">Koça WhatsApp'tan yaz</a>`:''}</div></div></div></main>`}
 
 /* ================= KİTAPLAR ================= */
 const BST={var:['Elinde','gh'],alinacak:['Alınacak','pri'],bitti:['Bitti ✓','go']};
@@ -786,7 +831,8 @@ ${isY()?`Öğrencinin adı: ${name}. Alanı: ${ALAN[al]||al}. Hedef sıralama: $
 :`ÖNEMLİ: Bu öğrenci ${esc(curSd()?.cls||'ortaokul')} öğrencisi, YKS'ye değil ${LV()==='lgs'?'13 Haziran 2027 LGS\'ye':'ileride LGS\'ye'} hazırlanıyor. YKS, TYT, AYT, üniversite gibi kelimeler kullanma. Yaşına uygun, daha yumuşak ve cesaretlendirici konuş; abi gibi ama bir ortaokul öğrencisine. Deneme LGS biçiminde: Türkçe 20, Matematik 20, Fen Bilimleri 20, ${LV()==='lgs'?'İnkılap Tarihi':'Sosyal Bilgiler'} 10, Din Kültürü 10, İngilizce 10 soru; 3 yanlış 1 doğruyu götürür. Sınav türünü "LGS" yaz.
 Öğrencinin adı: ${name}. Hedef LGS puanı: ${m.hedefPuan||'belirtilmedi'}. Hedef liseler: ${[m.uni1,m.uni2,m.uni3].filter(Boolean).join(', ')||'belirtilmedi'}. Hedef toplam net: ${m.hedefLgs||'?'}.`}
 Önceki denemeleri: ${last||'kayıt yok'}.
-${topicContext()}
+${isM()?`Bu öğrenci Türkiye Yüzyılı Maarif Modeli kuşağında ve ${mYear()} YKS'ye girecek. Konu önerirken SADECE aşağıdaki listeye bağlı kal; integral gibi bu programda olmayan konuları önerme. ${mYear()} YKS'de sorular beceri ve bağlam temelli olacak (uzun metin, grafik, tablo, günlük hayat senaryosu); çalışma önerilerinde bunu dikkate al.
+`:''}${topicContext()}
 ${note?'Öğrencinin notu: '+note:''}
 
 Sana bu öğrencinin bir deneme sınavının sonuç belgesini (ekran görüntüsü veya PDF) veriyorum. Görevin:
@@ -889,14 +935,14 @@ function reportCard(mode){const r=st.reports[st.day],i=dayInfo(st.sid,st.day);
   ${r?`<p class="sent" style="margin-top:10px">Rapor kaydedildi · ${esc(r.sent)}${r.waAt?' · veliye gönderildi ✓':''}</p>${sendBox(txt,st.sdoc,'rep|'+st.day,'Raporu veline gönder')}`:''}</div>`}
 
 function vStudent(){const s=streak(st.reports),we=dow(TODAY)>=4&&!st.exams.some(x=>x.d>=add(monday(TODAY),4));
-  return `<main class="band"><div class="wrap">${noticeBanner()}${countdown(true,LV())}</div><div class="wrap grid"><section>${liveCard(st.sid,'ogrenci')}
+  return `<main class="band"><div class="wrap">${noticeBanner()}${countdown(true,isM()?'m':LV())}</div><div class="wrap grid"><section>${liveCard(st.sid,'ogrenci')}
   ${we?`<div class="card" style="margin-top:18px"><b>📊 Hafta sonu deneme zamanı.</b> Denemeni çözdüysen <button class="link" data-act="tab" data-k="denemeler">Denemeler</button> sekmesinden gir.</div>`:''}
   <h2 style="margin-top:22px">${esc(nice(st.day))}</h2>${week()}
   <div class="card">${kpis()}${taskList('ogrenci')}</div>${reportCard('ogrenci')}
   </section><aside>${s>1?`<div class="card"><h2>🔥 ${s} günlük seri</h2><p class="demo">Her gün raporunu gönder, seriyi bozma!</p></div>`:''}<div class="card"><h2>Bu hafta</h2>${bars()}</div>${badgeGrid(true)}</aside></div></main>`}
 
 function vParent(){const s=sum(st.day),i=dayInfo(st.sid,st.day),p=s.n?Math.round(s.done/s.n*100):0,m=monday(st.day);
-  return `<main class="band"><div class="wrap">${noticeBanner()}${parentHello()}${countdown(true,LV())}</div><div class="wrap grid"><section>${liveCard(st.sid,'veli',stuName())}
+  return `<main class="band"><div class="wrap">${noticeBanner()}${parentHello()}${countdown(true,isM()?'m':LV())}</div><div class="wrap grid"><section>${liveCard(st.sid,'veli',stuName())}
   <h2 style="margin-top:22px">${esc(nice(st.day))}</h2>${week()}
   <div class="card"><div class="row" style="gap:18px"><span class="big">%${p}</span><span>programın tamamlandı<br><b>${hm(i.min)}</b> çalışıldı</span></div>
   ${kpis()}${taskList('veli')}</div>${reportCard('veli')}
@@ -1001,6 +1047,7 @@ function render(){pend=false;
   else{const t=st.tab;h=header()+(t==='denemeler'?vExams():t==='konular'?vTopics():t==='kitaplar'?vBooks():t==='yardim'?vHelp():t==='yanlis'?vWrongs():t==='profil'?`<main class="band"><div class="wrap grid"><section>${profileCard(st.role==='ogrenci')}</section><aside>${badgeGrid(false)}</aside></div></main>`
     :st.role==='ogrenci'?vStudent():st.role==='veli'?vParent():t==='program'?vProgram():t==='ogrenciler'?vStudents():vToday())}
   if(st.screen==='app'&&['ogrenci','veli'].includes(st.role)&&(st.introOpen||(!introSeen()&&!st.introClosed)))h+=introOverlay();
+  else if(st.screen==='app'&&(st.mOpen||(['ogrenci','veli'].includes(st.role)&&isM()&&st.sdoc&&!mSeen()&&!st.mClosed)))h+=maarifOverlay();
   if(st.zoom)h+=`<div class="zoom" data-act="unzoom"><img src="${esc(st.zoom)}" alt="Soru fotoğrafı"></div>`;
   root.innerHTML=h;restoreForms(snap);if(st.screen==='app')checkBadges();drawCharts();exCalc();
 }
@@ -1078,6 +1125,10 @@ document.addEventListener('click',async e=>{
     run(async()=>{const bt=writeBatch(db);an.oncelikler.forEach((o,i)=>bt.set(doc(scol(st.sid,'tasks')),{d:add(start,i),sub:SUBS().includes(o.ders)?o.ders:'Diğer',topic:(o.konu+(o.ne?' – '+o.ne:'')).slice(0,140),o:Date.now()+i,done:false}));await bt.commit()},an.oncelikler.length+' görev yarından itibaren programa eklendi')}
   else if(a==='backup'||a==='backupimg'){backup(a==='backupimg')}
   else if(a==='install'){if(installEv){installEv.prompt();try{await installEv.userChoice}catch{}installEv=null;render()}}
+  else if(a==='mnext'){st.mStep=(st.mStep||0)+1;render()}
+  else if(a==='mprev'){st.mStep=Math.max(0,(st.mStep||0)-1);render()}
+  else if(a==='mdone'){try{localStorage.setItem(mKey(),'1')}catch{}st.mClosed=true;st.mOpen=false;st.mStep=0;render()}
+  else if(a==='mreplay'){st.mOpen=true;st.mStep=0;render()}
   else if(a==='replay'){st.introOpen=true;st.introStep=0;render()}
   else if(a==='aiadd'){const items=st.ai.items.filter(t=>t.on&&t.topic);if(!items.length)return toast('Seçili görev yok');
     run(async()=>{const bt=writeBatch(db);items.forEach((t,i)=>bt.set(doc(scol(st.sid,'tasks')),{d:t.d,sub:t.sub||'Diğer',topic:t.topic,o:Date.now()+i,done:false}));await bt.commit();st.ai=null;render()},items.length+' görev programa eklendi')}
