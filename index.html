@@ -214,7 +214,7 @@ const V="12.11.0",CDN=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.
 const {initializeApp}=await import(CDN("app"));
 const A=await import(CDN("auth"));
 const F=await import(CDN("firestore"));
-const {doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,onSnapshot,writeBatch,serverTimestamp,orderBy,limit}=F;
+const {doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,onSnapshot,writeBatch,serverTimestamp,orderBy,limit}=F;
 /* YKS konu listeleri. Sıra değiştirilmez; yeni konu sadece listenin sonuna eklenir (tikler sıraya göre saklanır). */
 const T=s=>s.split('|');
 const TOPICS={
@@ -776,6 +776,27 @@ function aiCard(){if(st.role==='veli')return '';const b=st.anBusy;
   <label class="wide">Notun (isteğe bağlı)<input name="note" placeholder="örn. Matematikte süre yetmedi"></label>
   <button class="btn pri wide" ${b?'disabled':''}>${b?'Analiz ediliyor… (30-60 sn)':'Analiz et'}</button></form>${st.anErr?`<p class="err">${esc(st.anErr)}</p>`:''}</div>`}
 
+/* ================= YEDEK ================= */
+const SUBCOLS=['tasks','reports','days','meta','exams','wrongs','books','analyses','msgs'];
+const plain=v=>v&&typeof v==='object'?(typeof v.toMillis==='function'?v.toMillis():Array.isArray(v)?v.map(plain):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)]))):v;
+async function backup(withImg){st.bkBusy=true;render();
+  try{const out={app:CONFIG.SITE_NAME,version:1,createdAt:new Date().toISOString(),config:(await getDoc(doc(db,'config','coach'))).data()||null,users:{},students:{}};
+    (await getDocs(collection(db,'users'))).forEach(d=>out.users[d.id]=plain(d.data()));
+    for(const s of (await getDocs(collection(db,'students'))).docs){const o={data:plain(s.data())};
+      for(const c of SUBCOLS){o[c]={};(await getDocs(scol(s.id,c))).forEach(d=>{const v=plain(d.data());if(c==='wrongs'&&!withImg&&v.img)v.img='(fotoğraf yedeğe alınmadı)';o[c][d.id]=v})}
+      out.students[s.id]=o}
+    const txt=JSON.stringify(out),name=`kocluk-yedek-${TODAY}.json`,blob=new Blob([txt],{type:'application/json'});
+    let shared=false;try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});shared=true}}catch(e){if(e?.name==='AbortError')shared=true}
+    if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+    try{localStorage.setItem('lastBackup',TODAY)}catch{}
+    toast(`Yedek hazır: ${Object.keys(out.students).length} öğrenci · ${(txt.length/1e6).toFixed(1)} MB`)}catch(e){console.error(e);toast('Yedek alınamadı: '+msg(e))}
+  st.bkBusy=false;render()}
+function backupCard(){let last='';try{last=localStorage.getItem('lastBackup')||''}catch{}const old=!last||(Date.now()-parse(last).getTime())>7*864e5;
+  return `<div class="card${old?' notice':''}"><h2>🛡️ Yedek</h2><p class="demo">Bütün öğrenciler, programlar, raporlar, denemeler, konular, kitaplar ve bildirimler tek bir dosyaya kaydedilir. Haftada bir yedek alıp Dosyalar'da ya da iCloud'da saklayın.</p>
+  <p>${last?`Son yedek: <b>${short(last)}</b>${old?' · <span class="dn">1 haftadan eski</span>':' ✓'}`:'<span class="dn">Henüz yedek alınmadı.</span>'}</p>
+  <div class="row"><button class="btn pri" data-act="backup" ${st.bkBusy?'disabled':''}>${st.bkBusy?'Hazırlanıyor…':'Yedek al'}</button><button class="btn gh" data-act="backupimg" ${st.bkBusy?'disabled':''}>Fotoğraflar dahil</button></div>
+  <p class="demo">"Fotoğraflar dahil" yanlış defterindeki soru fotoğraflarını da ekler; dosya büyük olabilir.</p></div>`}
+
 /* ---------------- ekranlar ---------------- */
 function header(){const tabs=st.role==='koc'?[['bugun','Bugün'],['program','Program'],['denemeler','Denemeler'],['konular','Konular'],['kitaplar','Kitaplar'],['yanlis','Yanlışlar'],['ogrenciler','Öğrenciler']]
     :st.role==='ogrenci'?[['bugun','Bugün'],['denemeler','Denemeler'],['konular','Konularım'],['kitaplar','Kitaplarım'],['yanlis','Yanlış defterim'],['profil','Profilim'],['yardim','Yardım']]:[['bugun','Bugün'],['denemeler','Denemeler'],['konular','Konular'],['kitaplar','Kitaplar'],['profil','Profil'],['yardim','Yardım']];
@@ -893,6 +914,7 @@ function vStudents(){const c=st.created;
   <label>Veli adı<input name="pn" placeholder="Anne"></label><label>Veli telefonu (WhatsApp)<input name="pt" type="tel" placeholder="0532 123 45 67"></label>
   <p class="demo wide">Veli alanlarını boş bırakırsanız sadece öğrenci hesabı açılır.</p>
   <button class="btn pri wide" ${st.busy?'disabled':''}>Öğrenciyi ekle</button></form></div>
+  ${backupCard()}
   <div class="card"><h2>Toplu bildirim</h2><p class="demo">Bütün öğrencilerinize ve/veya velilerine aynı anda.</p><form class="form" data-f="bulk">
   <label class="wide">Kime<select name="to"><option value="hepsi">Tüm öğrenciler ve veliler</option><option value="ogrenci">Sadece öğrenciler</option><option value="veli">Sadece veliler</option></select></label>
   <label class="wide">Başlık<input name="title" required placeholder="örn. Bayram programı"></label><label class="wide">Mesaj<textarea name="body" required></textarea></label>
@@ -997,6 +1019,7 @@ document.addEventListener('click',async e=>{
     st.exType=ty;st.exAlan=alanOf();st.prefill={k:Date.now(),name:an.sinav?.yayin||'',rows};render();document.getElementById('exformcard')?.scrollIntoView({behavior:'smooth'});toast('Netler forma aktarıldı, kontrol edip kaydedin')}
   else if(a==='anplan'){const an=st.analyses.find(x=>x.id===b.dataset.id);if(!an)return;const start=add(TODAY,1);
     run(async()=>{const bt=writeBatch(db);an.oncelikler.forEach((o,i)=>bt.set(doc(scol(st.sid,'tasks')),{d:add(start,i),sub:SUBS.includes(o.ders)?o.ders:'Diğer',topic:(o.konu+(o.ne?' – '+o.ne:'')).slice(0,140),o:Date.now()+i,done:false}));await bt.commit()},an.oncelikler.length+' görev yarından itibaren programa eklendi')}
+  else if(a==='backup'||a==='backupimg'){backup(a==='backupimg')}
   else if(a==='install'){if(installEv){installEv.prompt();try{await installEv.userChoice}catch{}installEv=null;render()}}
   else if(a==='replay'){st.introOpen=true;st.introStep=0;render()}
   else if(a==='aiadd'){const items=st.ai.items.filter(t=>t.on&&t.topic);if(!items.length)return toast('Seçili görev yok');
