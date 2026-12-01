@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alper Kağan Koçluk</title>
+<title>Alper Kağan Koçluk | YKS ve LGS Öğrenci Koçluğu</title>
+<meta name="description" content="Alper Kağan Koçluk: YKS (TYT-AYT) ve LGS öğrencileri için birebir koçluk. Günlük program, çalışma süresi takibi, deneme analizi ve veliye gün sonu raporu.">
+<meta name="keywords" content="Alper Kağan Koçluk, Alper Kağan, YKS koçluk, LGS koçluk, öğrenci koçluğu, TYT AYT koçluk">
+<meta name="author" content="Alper Kağan">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://alperkagankocluk.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Kağan Koçluk">
+<meta property="og:title" content="Alper Kağan Koçluk | YKS ve LGS Öğrenci Koçluğu">
+<meta property="og:description" content="Birebir YKS ve LGS koçluğu: günlük program, çalışma takibi, deneme analizi ve veliye her akşam rapor.">
+<meta property="og:url" content="https://alperkagankocluk.github.io/">
+<meta property="og:image" content="https://alperkagankocluk.github.io/icon-512.png">
+<meta property="og:locale" content="tr_TR">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Alper Kağan Koçluk","alternateName":["Alper Kağan YKS Koçluk","AK Koçluk"],"url":"https://alperkagankocluk.github.io/","logo":"https://alperkagankocluk.github.io/icon-512.png","description":"YKS ve LGS öğrencileri için birebir koçluk ve öğrenci-veli takip sistemi.","founder":{"@type":"Person","name":"Alper Kağan"},"areaServed":"TR","knowsAbout":["YKS","TYT","AYT","LGS","Öğrenci koçluğu"]}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -122,6 +135,10 @@ details.subj[open]>summary{border-bottom:1.5px solid var(--line)}
 .cd{background:var(--gr);color:var(--bg);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .cd .cdt{opacity:.75;font-size:14px;margin:0}.cdn{display:flex;gap:18px;margin-top:4px}.cdn div{display:grid}.cdn b{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(36px,6vw,56px);line-height:1}.cdn span{font-size:13px;opacity:.75}
 .cdr p{margin:2px 0;font-size:15px}.cd.mini{display:inline-flex;gap:8px;align-items:baseline;padding:8px 16px;border-radius:999px;margin:0}.cd.mini b{font-family:Archivo,sans-serif;font-size:26px}
+.kids{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.kid{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}.kid[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pw{position:relative;display:block}.pw input{width:100%;padding-right:64px}.pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%)}.warnb{border-color:var(--red)!important;color:var(--red)!important}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+.vis{display:flex;flex-direction:column;gap:3px;margin:4px 0 12px;font-size:13px}.vis .warn,small.warn{color:#b4232f}.vb{display:flex;gap:3px}.vb i{width:14px;height:14px;border-radius:3px;background:rgba(0,0,0,.08);display:block}.vb i.on{background:#1f9d55}
 .intro{position:fixed;inset:0;background:rgba(20,12,12,.72);display:grid;place-items:center;z-index:9;padding:16px}
 .ibox{background:var(--bg);border-radius:20px;max-width:480px;width:100%;padding:26px;display:grid;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .ibox .iic{font-size:54px;line-height:1}.ibox h2{font-size:26px}.ibox p{margin:0;font-size:16px}
@@ -180,6 +197,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<noscript><h1>Alper Kağan Koçluk</h1><p>YKS (TYT-AYT) ve LGS öğrencileri için birebir koçluk. Günlük çalışma programı, çalışma süresi takibi, deneme analizi, konu takibi ve velilere her akşam gün sonu raporu. Öğrenci ve veli girişi için JavaScript'i açın.</p></noscript>
 <div id="root"><p class="band">Yükleniyor…</p></div>
 <div class="toast" id="toast"></div>
 
@@ -338,7 +356,9 @@ const clock=ts=>{const n=new Date(ts);return String(n.getHours()).padStart(2,'0'
 const fN=n=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
 const sign=n=>(n>0?'+':'')+fN(n);
 const uname=u=>String(u||'').trim().toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9._-]/g,'');
-const mail=u=>uname(u)+'@'+CONFIG.USER_DOMAIN;
+const mail=(u,n)=>uname(u)+(n>1?'+'+n:'')+'@'+CONFIG.USER_DOMAIN;
+/* silinen öğrencinin adı yeniden kullanılabilsin diye: kullanıcı adı → giriş e-postası eşlemesi (unames) */
+async function loginMail(u){const n=uname(u);try{const m=await getDoc(doc(db,'unames',n));if(m.exists()&&m.data().email)return m.data().email}catch{}return mail(n)}
 const tel=t=>{let d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('0'))d='90'+d.slice(1);else if(d.length===10&&d.startsWith('5'))d='90'+d;return d};
 const isIOS=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
 const waUrl=(t,txt)=>`https://wa.me/${t||''}?text=${encodeURIComponent(txt)}`;
@@ -352,14 +372,16 @@ const root=$('root');
 const app=initializeApp(CONFIG.firebase);
 if(CONFIG.ai.recaptchaKey){try{const AC=await import(CDN("app-check"));const P=CONFIG.ai.recaptchaType==='enterprise'?AC.ReCaptchaEnterpriseProvider:AC.ReCaptchaV3Provider;AC.initializeAppCheck(app,{provider:new P(CONFIG.ai.recaptchaKey),isTokenAutoRefreshEnabled:true})}catch(e){console.error('App Check',e)}}
 const auth=A.getAuth(app),db=F.getFirestore(app);
+/* Oturum cihazda kalıcı: ana ekrandan açan bir kez girer, çıkış yapmadıkça şifre sorulmaz */
+await A.setPersistence(auth,A.indexedDBLocalPersistence).catch(()=>A.setPersistence(auth,A.browserLocalPersistence)).catch(()=>{});
 const sec=A.getAuth(initializeApp(CONFIG.firebase,'hesap-olusturucu'));
 await A.setPersistence(sec,A.inMemoryPersistence).catch(()=>{});
 
 /* ---------------- durum ---------------- */
-const st={books:[],analyses:[],msgs:[],screen:'loading',role:null,profile:null,students:[],sid:null,day:TODAY,tab:'bugun',topics:{},wrongs:[],tExam:'TYT',open:{},wf:'acik',
+const st={books:[],analyses:[],msgs:[],screen:'loading',role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,sid:null,day:TODAY,tab:'bugun',topics:{},wrongs:[],tExam:'TYT',open:{},wf:'acik',
   tasks:[],reports:{},exams:[],sdoc:null,meta:{},days:{},ov:{},ai:null,created:null,busy:false,exType:'TYT'};
-let unsWeek=[],unsOv={},unsStu=null,wkKey='';
-const clearSubs=()=>{unsWeek.forEach(u=>u());unsWeek=[];Object.values(unsOv).flat().forEach(u=>u());unsOv={};unsStu?.();unsStu=null;wkKey=''};
+let unsWeek=[],unsOv={},unsStu=null,unsVis=null,wkKey='';
+const clearSubs=()=>{unsWeek.forEach(u=>u());unsWeek=[];Object.values(unsOv).flat().forEach(u=>u());unsOv={};unsStu?.();unsStu=null;unsVis?.();unsVis=null;wkKey=''};
 const sref=(...p)=>doc(db,'students',...p),scol=(...p)=>collection(db,'students',...p);
 const fail=e=>{console.error(e);toast(msg(e))};
 
@@ -384,19 +406,19 @@ function subWeek(){
 function subOverview(){
   const ids=st.students.map(s=>s.id);
   for(const id of Object.keys(unsOv))if(!ids.includes(id)){unsOv[id].forEach(u=>u());delete unsOv[id];delete st.ov[id]}
-  for(const id of ids){if(unsOv[id])continue;st.ov[id]={tasks:[],rep:null,exams:[],reports:{}};
-    unsOv[id]=[onSnapshot(query(scol(id,'tasks'),where('d','==',TODAY)),s=>{st.ov[id].tasks=s.docs.map(d=>d.data()).sort((a,b)=>(a.o||0)-(b.o||0));soft()}),
-      onSnapshot(scol(id,'reports'),s=>{const r={};s.forEach(d=>r[d.id]=d.data());st.ov[id].reports=r;st.ov[id].rep=r[TODAY]||null;soft()}),
+  for(const id of ids){if(unsOv[id])continue;const o=st.ov[id]={tasks:[],rep:null,exams:[],reports:{}};
+    unsOv[id]=[onSnapshot(query(scol(id,'tasks'),where('d','==',TODAY)),s=>{o.tasks=s.docs.map(d=>d.data()).sort((a,b)=>(a.o||0)-(b.o||0));soft()}),
+      onSnapshot(scol(id,'reports'),s=>{const r={};s.forEach(d=>r[d.id]=d.data());o.reports=r;o.rep=r[TODAY]||null;soft()}),
       onSnapshot(sref(id,'days',TODAY),s=>{if(s.exists()){st.days[id+'|'+TODAY]=s.data();watchStart(id,s.data())}soft()}),
-      onSnapshot(scol(id,'books'),s=>{st.ov[id].books=s.docs.map(d=>d.data());soft()}),
-      onSnapshot(query(scol(id,'analyses'),orderBy('at','desc'),limit(3)),s=>{st.ov[id].an=s.docs.map(d=>d.data());soft()}),
-      onSnapshot(scol(id,'exams'),s=>{st.ov[id].exams=s.docs.map(d=>d.data());soft()})];}
+      onSnapshot(scol(id,'books'),s=>{o.books=s.docs.map(d=>d.data());soft()}),
+      onSnapshot(query(scol(id,'analyses'),orderBy('at','desc'),limit(3)),s=>{o.an=s.docs.map(d=>d.data());soft()}),
+      onSnapshot(scol(id,'exams'),s=>{o.exams=s.docs.map(d=>d.data());soft()})];}
 }
 
 let authGen=0;
 A.onAuthStateChanged(auth,async u=>{
   const gen=++authGen;clearSubs();
-  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,mClosed:false,mOpen:false,mStep:0,role:null,profile:null,students:[],sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
+  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,mClosed:false,mOpen:false,mStep:0,role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
   if(!u){st.screen=st.screen==='setup'?'setup':'login';return render()}
   st.screen='loading';render();
   try{
@@ -405,10 +427,11 @@ A.onAuthStateChanged(auth,async u=>{
       st.role='koc';st.screen='app';
       unsStu=onSnapshot(collection(db,'students'),s=>{st.students=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
         if(!st.students.find(x=>x.id===st.sid))st.sid=st.students[0]?.id||null;subOverview();subWeek();soft()},fail);
+      unsVis=onSnapshot(collection(db,'visits'),s=>{const v={};s.forEach(d=>v[d.id]=d.data());st.visits=v;soft()},()=>{});
     }else{
       const p=await getDoc(doc(db,'users',u.uid));if(gen!==authGen)return;
       if(!p.exists()){st.screen='noprofile';return render()}
-      st.profile=p.data();st.role=st.profile.role;st.sid=st.profile.studentId;st.screen='app';subWeek();
+      st.profile=p.data();st.role=st.profile.role;st.sid=st.profile.studentId;{const ids=st.profile.studentIds||[];let k='';try{k=localStorage.getItem('kid-'+u.uid)||''}catch{}if(ids.includes(k))st.sid=k}st.screen='app';subWeek();logVisit();loadKids();
     }
   }catch(e){if(gen!==authGen)return;console.error(e);st.screen='noprofile';st.err=msg(e)}
   render();
@@ -527,12 +550,26 @@ function examForm(){const ty=exTy(),al=st.exAlan||alanOf(),rows=rowsOf(ty,al);
   ${rows.map(([k,q],i)=>`<div class="dy" style="margin-top:6px"><span>${k} <small class="no">(${q})</small></span><input type="number" min="0" max="${q}" name="d_${i}" inputmode="numeric" aria-label="${k} doğru" value="${st.prefill?.rows?.[k]?.[0]??''}"><input type="number" min="0" max="${q}" name="y_${i}" inputmode="numeric" aria-label="${k} yanlış" value="${st.prefill?.rows?.[k]?.[1]??''}"><b data-net="${i}" style="text-align:right">0</b></div>`).join('')}
   <div class="dy" style="margin-top:10px"><b>Toplam</b><span></span><span></span><b id="exnet" style="text-align:right">0</b></div></div>
   <button class="btn pri wide">Denemeyi kaydet</button></form>`}
+function pastCard(){const ty=EXT().includes(st.pTy)?st.pTy:PE(),al=st.pAl||alanOf(),rows=rowsOf(ty,al),m=st.pMode||'net',n=st.exams.filter(x=>x.past).length;
+  return `<div class="card"><details ${st.pOpen?'open':''} data-act="popen"><summary><h2 style="display:inline">🗂️ Geçmiş denemeler</h2> ${n?`<span class="chip">${n} eklendi</span>`:''}</summary>
+  <p class="demo">Koçluk başlamadan önce girdiğin denemeleri ekle; gelişim grafiğin ilk günden başlasın. Sadece toplam neti biliyorsan o da yeter. Bu denemeler veliye ayrıca gönderilmez.</p>
+  <form class="form" data-f="pastex" data-key="px${esc(st.sid)}${ty}${al}${m}" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+  ${EXT().length>1?`<label>Tür<select name="type" data-act="pty">${EXT().map(k=>`<option ${ty===k?'selected':''}>${k}</option>`).join('')}</select></label>`:`<input type="hidden" name="type" value="${ty}">`}
+  ${ty==='AYT'?`<label>Alan<select name="alan" data-act="pal">${Object.entries(ALAN).map(([k,v])=>`<option value="${k}" ${al===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}
+  <label>Tarih<input type="date" name="d" max="${TODAY}" value="${esc(st.pD||'')}" required></label>
+  <label class="wide">Yayın / deneme adı<input name="name" placeholder="örn. Özdebir ${ty}-2"></label>
+  <label class="wide">Ne biliyorsun?<select name="mode" data-act="pmode"><option value="net" ${m==='net'?'selected':''}>Ders ders netlerim</option><option value="dy" ${m==='dy'?'selected':''}>Doğru ve yanlış sayılarım</option><option value="tot" ${m==='tot'?'selected':''}>Sadece toplam netim</option></select></label>
+  ${m==='tot'?`<label class="wide">Toplam net<input type="number" name="tot" step="0.25" min="0" max="${rows.reduce((a,[,q])=>a+q,0)}" inputmode="decimal" required></label>`
+   :`<div class="wide">${m==='dy'?`<div class="dy h"><span>Ders</span><span>Doğru</span><span>Yanlış</span><span></span></div>`:''}${rows.map(([k,q],i)=>m==='dy'
+     ?`<div class="dy" style="margin-top:6px"><span>${k} <small class="no">(${q})</small></span><input type="number" min="0" max="${q}" name="d_${i}" inputmode="numeric" aria-label="${k} doğru"><input type="number" min="0" max="${q}" name="y_${i}" inputmode="numeric" aria-label="${k} yanlış"><span></span></div>`
+     :`<div class="dy" style="margin-top:6px;grid-template-columns:1fr 110px"><span>${k} <small class="no">(${q})</small></span><input type="number" step="0.25" min="${-q/wDiv(ty)}" max="${q}" name="n_${i}" inputmode="decimal" aria-label="${k} net" placeholder="net"></div>`).join('')}</div>`}
+  <button class="btn pri wide">Geçmiş denemeyi ekle</button></form></details></div>`}
 function examTable(){const e=st.exams.slice().sort((a,b)=>a.d>b.d?-1:a.d<b.d?1:0);
   if(!e.length)return '<p class="empty">Henüz deneme girilmedi.</p>';
   return `<table class="stack"><thead><tr><th>Tarih</th><th>Deneme</th><th class="n">Toplam net</th><th></th></tr></thead><tbody>${e.map(x=>{const p=prevOf(st.exams,x),d=p?total(x)-total(p):null;
-    return `<tr><td>${short(x.d)}</td><td><b>${exLbl(etype(x))}</b>${x.alan&&etype(x)==='AYT'?' · '+esc(ALAN[x.alan]||x.alan):''}${x.name?'<br><small class="no">'+esc(x.name)+'</small>':''}<br><small>${Object.entries(x.nets||{}).map(([k,v])=>{const pv=p?.nets?.[k];return esc(k)+' '+fN(v)+(pv!=null&&+pv!==+v?` <span class="${v>pv?'up':'dn'}">${v>pv?'▲':'▼'}</span>`:'')}).join(' · ')}</small></td>
+    return `<tr><td>${short(x.d)}</td><td><b>${exLbl(etype(x))}</b>${x.past?' <span class="chip">geçmiş</span>':''}${x.alan&&etype(x)==='AYT'?' · '+esc(ALAN[x.alan]||x.alan):''}${x.name?'<br><small class="no">'+esc(x.name)+'</small>':''}<br><small>${Object.entries(x.nets||{}).map(([k,v])=>{const pv=p?.nets?.[k];return esc(k)+' '+fN(v)+(pv!=null&&+pv!==+v?` <span class="${v>pv?'up':'dn'}">${v>pv?'▲':'▼'}</span>`:'')}).join(' · ')}</small></td>
     <td class="n"><b style="font-size:18px">${fN(total(x))}</b>${d!=null?`<br><span class="${d>=0?'up':'dn'}">${sign(d)}</span>`:''}</td>
-    <td>${st.role!=='veli'?`<button class="btn sm wa" data-act="exsend" data-id="${esc(x.id)}">Veliye gönder</button>`:''}${st.role==='koc'?`<button class="x" data-act="delex" data-id="${esc(x.id)}" aria-label="Denemeyi sil">×</button>`:''}</td></tr>`}).join('')}</tbody></table>`}
+    <td>${st.role!=='veli'&&!x.past?`<button class="btn sm wa" data-act="exsend" data-id="${esc(x.id)}">Veliye gönder</button>`:''}${st.role==='koc'?`<button class="x" data-act="delex" data-id="${esc(x.id)}" aria-label="Denemeyi sil">×</button>`:''}</td></tr>`}).join('')}</tbody></table>`}
 function weekendSlots(){const m=monday(TODAY),e=st.exams.filter(x=>x.d>=m&&x.d<=add(m,6)),L=EXT();
   return `<div class="kpis" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${L.map(ty=>{const x=e.filter(y=>etype(y)===ty).pop();return `<div><small>Bu haftanın ${exLbl(ty)==='Deneme'?'denemesi':exLbl(ty)+' denemesi'}</small><b>${x?fN(total(x))+' net':'Girilmedi'}</b></div>`}).join('')}</div>`}
 function vExams(){const form=st.role!=='veli',sx=st.exSend&&st.exams.find(x=>x.id===st.exSend);
@@ -540,6 +577,7 @@ function vExams(){const form=st.role!=='veli',sx=st.exSend&&st.exams.find(x=>x.i
   ${sx?sendBox(examText(stuName(),sx,st.exams,st.meta),st.sdoc,'ex|'+sx.id,'Deneme sonucunu veliye gönder'):''}
   ${examTable()}</div>
   ${aiCard()}${st.analyses.length?`<div class="card"><h2>Yapay zekâ analizleri</h2>${st.analyses.map((a,i)=>anCard(a,i===0&&st.anNew===a.id)).join('')}</div>`:''}
+  ${form?pastCard():''}
   ${form?`<div class="card" id="exformcard"><h2>Deneme ekle</h2><p class="demo">Doğru ve yanlış sayılarını gir, netler otomatik hesaplanır (${isY()?4:3} yanlış 1 doğruyu götürür).</p>${examForm()}</div>`:''}</section>
   <aside>${EXT().map(ty=>`<div class="card"><h2>${exLbl(ty)==='Deneme'?'Deneme':exLbl(ty)} gelişimi</h2>${chartBox(ty)}</div>`).join('')}</aside></div></main>`}
 const chartBox=ty=>examsOf(st.exams,ty).length>1?`<div class="fig" data-chart="${ty}"><svg></svg></div>`:`<p class="empty">Grafik için en az 2 ${exLbl(ty)==='Deneme'?'':exLbl(ty)+' '}denemesi gerekli.</p>`;
@@ -604,9 +642,13 @@ function parentHello(){const n=stuName().split(' ')[0]||'Öğrenciniz',i=dayInfo
   let wk=0;for(let j=0;j<7;j++)wk+=dayInfo(st.sid,add(m,j)).min;const lt=examsOf(st.exams,PE()).pop(),s=streak(st.reports),tp=tPct(TEX()[0]);
   return `<div class="hello"><h2>${greet()}! ${esc(n)} bugün ${i.min?`<span>${hm(i.min)}</span> çalıştı`:'henüz çalışmaya başlamadı'}${t.length?` ve programının %${Math.round(d/t.length*100)}'ini tamamladı`:''}.</h2>
   <p>Bu hafta toplam <b>${hm(wk)}</b>${lt?` · Son ${exLbl(PE())==='Deneme'?'deneme':exLbl(PE())}: <b>${fN(total(lt))} net</b>`:''}${tp.ticks?` · ${isY()?'TYT konuları':'Konu takibi'}: <b>%${tp.p}</b>`:''}${s>1?` · 🔥 ${s} günlük rapor serisi`:''}${(()=>{const n=badgeList().filter(b=>b.on).length;return n?` · 🏅 ${n} rozet`:''})()}</p></div>`}
-function reminders(){const h=new Date().getHours();if(h<20)return '';const miss=st.students.filter(x=>!st.ov[x.id]?.rep);if(!miss.length)return `<div class="box" style="border-color:var(--on)"><b>👏 Bugün herkes gün sonu raporunu gönderdi.</b></div>`;
-  return `<div class="box"><h3>Rapor göndermeyenler (${miss.length})</h3><p class="demo">Saat 20:00'den sonra rapor göndermeyen öğrenciler. Tek dokunuşla WhatsApp'tan hatırlatın.</p><div class="row">${miss.map(x=>{const nm=x.name.split(' ')[0],started=(st.days[x.id+'|'+TODAY]?.sessions||[]).length>0;
-   const txt=`Merhaba ${nm} 👋 Bugünkü gün sonu raporunu henüz göremedim. Sayacını kapatıp raporunu gönderir misin? 📚\n${SITE}`;
+const REP_END=[23,30],repLeft=()=>{const d=new Date(),e=new Date();e.setHours(REP_END[0],REP_END[1],0,0);return e-d};
+function repBanner(){const l=repLeft(),h=new Date().getHours();if(l<=0)return `<div class="box" style="border-color:var(--red)"><b>⏰ Rapor saati (23:30) geçti</b><p class="demo">Yine de hemen gönder; koçun geç geldiğini görecek.</p></div>`;
+  if(h<21)return `<p class="demo">⏰ Son gönderim saati: <b>23:30</b></p>`;const mm=Math.ceil(l/6e4);
+  return `<div class="box" style="border-color:var(--red)"><b>⏰ Gün sonu raporu için son saat 23:30</b><p class="demo">Kalan süre: <b>${mm>=60?Math.floor(mm/60)+' sa '+(mm%60)+' dk':mm+' dk'}</b>. Sayacını kapat, raporunu gönder.</p></div>`}
+function reminders(){const h=new Date().getHours();if(h<21)return '';const miss=st.students.filter(x=>!st.ov[x.id]?.rep);if(!miss.length)return `<div class="box" style="border-color:var(--on)"><b>👏 Bugün herkes gün sonu raporunu gönderdi.</b></div>`;
+  return `<div class="box"><h3>${repLeft()>0?'Henüz rapor göndermeyenler':'Rapor göndermeyenler · süre doldu'} (${miss.length})</h3><p class="demo">Son gönderim saati <b>23:30</b>${repLeft()>0?` · ${Math.ceil(repLeft()/6e4)} dk kaldı`:''}. Tek dokunuşla WhatsApp'tan hatırlatın.</p><div class="row">${miss.map(x=>{const nm=x.name.split(' ')[0],started=(st.days[x.id+'|'+TODAY]?.sessions||[]).length>0;
+   const txt=`Merhaba ${nm} 👋 Bugünkü gün sonu raporunu henüz göremedim. ${repLeft()>0?"Sayacını kapatıp raporunu en geç 23:30'a kadar gönder lütfen. ⏰📚":"Saat 23:30'u geçti; hemen gönder, yarın konuşalım. 📚"}\n${SITE}`;
    return `<a class="btn sm wa" href="${esc(waUrl(tel(x.stel),txt))}" target="_blank" rel="noopener">${esc(nm)}${started?'':' · bugün hiç başlamadı'}</a>`}).join('')}</div>
    ${miss.some(x=>!tel(x.stel))?'<p class="demo">Telefonu kayıtlı olmayan öğrencide WhatsApp\'ta kişiyi siz seçersiniz. Program › Öğrenci bilgileri\'nden ekleyebilirsiniz.</p>':''}</div>`}
 
@@ -647,6 +689,7 @@ function checkBadges(){if(!st.sid||!['ogrenci','koc'].includes(st.role)||!st.sdo
 
 /* ---------------- logo ve uygulama yükleme ---------------- */
 const LOGO=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" role="img" aria-label="Alper Kağan Koçluk logosu" style="display:block;flex:none;border-radius:${s*.22}px"><rect width="100" height="100" rx="22" fill="#1d1b1a"/><path fill="#fff" fill-rule="evenodd" d="M13 80 L28.5 22 H38.5 L54 80 H44 L40.8 67.5 H26.2 L23 80 Z M28.4 59.5 H38.6 L33.5 39 Z"/><rect x="58" y="22" width="9.5" height="58" fill="#fff"/><path d="M64.5 49.5 L71.5 44.5 L88 80 H77.5 Z" fill="#fff"/><path d="M65 50.5 L80 30.9" stroke="#cf2139" stroke-width="9.5"/><path d="M89.5 18.5 L73.4 25.9 L86.3 35.9 Z" fill="#cf2139" stroke="#cf2139" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const lastU=()=>{try{return localStorage.getItem('lastU')||''}catch{return ''}};
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let installEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;render()});
@@ -688,6 +731,20 @@ function introOverlay(){const L=INTRO[st.role];if(!L)return '';const i=Math.min(
   ${i===0?countdown(false,isM()?'m':LV()):''}<div class="dots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
   <div class="row sp">${i?`<button class="btn gh" data-act="iprev">Geri</button>`:`<button class="link" data-act="iskip">Atla</button>`}<button class="btn pri" data-act="${i<L.length-1?'inext':'idone'}">${i<L.length-1?'İleri':'Başlayalım'}</button></div></div></div>`}
 
+/* ---------------- giriş takibi (sadece koç görür; kurallar okumayı yalnızca koça açar) ---------------- */
+function logVisit(){const u=auth.currentUser;if(!u||!['ogrenci','veli'].includes(st.role)||!st.sid)return;
+  const td=key(new Date()),k='vz-'+u.uid+'-'+td,kt='vzt-'+u.uid;let n=0,lt=0;try{n=+localStorage.getItem(k)||0;lt=+localStorage.getItem(kt)||0}catch{}
+  if(Date.now()-lt<30*60e3)return;n++;try{localStorage.setItem(k,String(n));localStorage.setItem(kt,String(Date.now()))}catch{}
+  setDoc(doc(db,'visits',u.uid),{sid:st.sid,role:st.role,last:Date.now(),days:{[td]:n}},{merge:true}).catch(()=>{})}
+document.addEventListener('toggle',e=>{if(e.target?.dataset?.act==='popen')st.pOpen=e.target.open},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')logVisit()});
+const visDays=ts=>ts?Math.round((parse(key(new Date()))-parse(key(new Date(ts))))/864e5):999;
+const visAgo=ts=>{if(!ts)return 'henüz girmedi';const d=visDays(ts);return d<=0?'bugün '+clock(ts):d===1?'dün '+clock(ts):d+' gün önce'};
+function visitInfo(uid){const v=st.visits?.[uid],D=v?.days||{},td=key(new Date()),wk=[...Array(7)].map((_,i)=>add(td,i-6));
+  const tot=Object.values(D).reduce((a,b)=>a+(+b||0),0),wd=wk.filter(d=>D[d]).length;
+  return `<div class="vis"><span class="${visDays(v?.last)>3?'warn':''}">Son giriş: <b>${visAgo(v?.last)}</b></span><span class="vb" title="Son 7 gün">${wk.map(d=>`<i class="${D[d]?'on':''}" title="${short(d)}${D[d]?' · '+D[d]+' giriş':''}"></i>`).join('')}</span><small class="no">Bu hafta ${wd} gün · toplam ${tot} giriş · ${Object.keys(D).length} farklı gün</small></div>`}
+function parentAway(s){const P=(s.accounts||[]).filter(a=>a.role==='veli');if(!P.length)return '';const d=Math.min(...P.map(a=>visDays(st.visits?.[a.uid]?.last)));
+  return d>3?`<br><small class="warn">👪 ${d>=999?'Veli hiç girmedi':'Veli '+d+' gündür girmedi'}</small>`:''}
 /* ---------------- Maarif / YKS flash kartları ---------------- */
 function maarifCards(){const v=st.role==='veli',y=mYear(),g=gradeOf(curSd()),sen=v?'Öğrenciniz':'Sen';
  return [
@@ -713,7 +770,7 @@ function vHelp(){const p=st.role==='veli',cp=tel(CONFIG.COACH_PHONE);
    ['Şifremi nasıl değiştiririm?',`Giriş yaptıktan sonra sağ üstteki <b>Şifremi değiştir</b> düğmesine dokunun, mevcut ve yeni şifrenizi girin.`],
    ['"Şu an çalışıyor" ne demek?',`Öğrenciniz masaya oturduğunda <b>Çalışmaya başladım</b> düğmesine basar; o andan itibaren sayaç işler ve siz <b>🟢 Şu an çalışıyor</b> görürsünüz. Mola verdiğinde <b>🟡 Mola veriyor</b> görünür. Unutulan sayaç günü şişirmesin diye tek seferde en fazla 4 saat sayılır.`],
    ['Çalışma süresinde neden iki farklı sayı var?',`Öğrenci sayacı kullanmayı unuttuysa gün sonunda kendi beyanını yazabilir. Sayaç ile beyan arasında fark olursa ikisi de gösterilir; koç bunu takip eder.`],
-   ['Gün sonu raporu ne zaman gelir?',`Öğrenciniz günü bitirip raporunu kaydettiğinde WhatsApp ile size gönderir. Gelmediyse <b>Bugün</b> sayfasında raporun kaydedilip kaydedilmediğini görebilirsiniz; koç da akşamları rapor göndermeyenleri takip eder.`],
+   ['Gün sonu raporu ne zaman gelir?',`Raporlar her akşam en geç <b>23:30</b>'a kadar gönderilir. Öğrenciniz günü bitirip raporunu kaydettiğinde WhatsApp ile size gönderir. Gelmediyse <b>Bugün</b> sayfasında raporun kaydedilip kaydedilmediğini görebilirsiniz; koç da akşamları rapor göndermeyenleri takip eder.`],
    ['Netler nasıl hesaplanıyor?',`YKS kuralıyla: <b>4 yanlış 1 doğruyu götürür</b>. Net = Doğru − Yanlış ÷ 4. Her denemede bir öncekine göre artan dersler ▲, düşenler ▼ ile gösterilir.`],
    ['Konu takibindeki "Konu – Soru – Tekrar" ne anlama geliyor?',`<b>Konu:</b> konu anlatımı çalışıldı. <b>Soru:</b> konuyla ilgili soru çözüldü. <b>Tekrar:</b> konu sonradan tekrar edildi. Üçü de işaretlenince konu tamamlanmış sayılır ve yeşile döner.`],
    ['Rozetler nedir?',`Düzenli çalışma, rapor serisi, deneme gelişimi ve biten konular için kazanılan küçük ödüllerdir. Öğrencinin motivasyonunu artırmak için tasarlandı; <b>Profil</b> sekmesinde görebilirsiniz.`],
@@ -904,8 +961,8 @@ function backupCard(){let last='';try{last=localStorage.getItem('lastBackup')||'
 function header(){const tabs=st.role==='koc'?[['bugun','Bugün'],['program','Program'],['denemeler','Denemeler'],['konular','Konular'],['kitaplar','Kitaplar'],['yanlis','Yanlışlar'],['ogrenciler','Öğrenciler']]
     :st.role==='ogrenci'?[['bugun','Bugün'],['denemeler','Denemeler'],['konular','Konularım'],['kitaplar','Kitaplarım'],['yanlis','Yanlış defterim'],['profil','Profilim'],['yardim','Yardım']]:[['bugun','Bugün'],['denemeler','Denemeler'],['konular','Konular'],['kitaplar','Kitaplar'],['profil','Profil'],['yardim','Yardım']];
   return `<header class="band top"><div class="wrap"><div class="row sp"><div class="row" style="gap:12px">${LOGO(44)}<h1>${esc(CONFIG.SITE_NAME)}</h1></div>
-  <div class="row">${installBtn('sm')}${bellBtn()}<button class="btn sm gh" data-act="pw">Şifremi değiştir</button><button class="btn sm gh" data-act="out">Çıkış</button></div></div>
-  <p class="demo">${st.role==='koc'?'Koç paneli':st.role==='veli'?'Veli paneli · '+esc(stuName()):'Öğrenci paneli · '+esc(stuName())}</p>
+  <div class="row">${installBtn('sm')}${bellBtn()}<button class="btn sm gh" data-act="pw">Şifremi değiştir</button><button class="btn sm gh${st.outAsk?' warnb':''}" data-act="out">${st.outAsk?'Emin misin? Tekrar dokun':'Çıkış'}</button></div></div>
+  <p class="demo">${st.role==='koc'?'Koç paneli':st.role==='veli'?'Veli paneli · '+esc(stuName()):'Öğrenci paneli · '+esc(stuName())}</p>${kidBar()}
   <div class="tabs">${tabs.map(([k,l])=>`<button class="tab" data-act="tab" data-k="${k}" aria-pressed="${st.tab===k}">${l}</button>`).join('')}
   ${st.role==='koc'&&['program','denemeler','konular','yanlis','kitaplar'].includes(st.tab)&&st.students.length?`<select id="who" aria-label="Öğrenci seç">${st.students.map(s=>`<option value="${esc(s.id)}" ${s.id===st.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}</div>
   ${st.pw?`<form class="form card" data-f="pw" style="margin-top:12px"><label>Mevcut şifre<input type="password" name="old" required autocomplete="current-password"></label><label>Yeni şifre<input type="password" name="new" minlength="6" required autocomplete="new-password"></label><button class="btn pri" style="align-self:end">Değiştir</button></form>`:''}
@@ -916,7 +973,7 @@ function vLogin(){return `<div class="land"><div class="l">${LOGO(88)}<p class="
   <div class="feat"><div><i></i><span><b>Canlı çalışma takibi</b><br>Çalışıyor mu, molada mı; anlık.</span></div><div><i></i><span><b>Günlük rapor</b><br>Her akşam WhatsApp'ınıza.</span></div>
   <div><i></i><span><b>Deneme analizi</b><br>Ders ders net gelişimi.</span></div><div><i></i><span><b>Konu takibi</b><br>TYT–AYT'de nerede olduğu.</span></div></div>${optik()}</div>
   <div class="r"><div class="card login"><h2>Giriş yap</h2><p class="demo">Koçunuzun verdiği kullanıcı adı ve şifreyle giriş yapın.</p>
-  <form class="form" data-f="login"><label>Kullanıcı adı<input name="u" autocomplete="username" autocapitalize="none" required></label><label>Şifre<input type="password" name="p" autocomplete="current-password" required></label>
+  <form class="form" data-f="login">${standalone()?`<div class="box" style="border-color:var(--on)"><b>📲 Uygulamadan açtın</b><p class="demo">Bir kez giriş yapman yeterli; bu cihazda <b>Çıkış</b>'a basmadıkça bir daha şifre sorulmaz.</p></div>`:""}<label>Kullanıcı adı<input name="u" autocomplete="username" autocapitalize="none" required value="${esc(lastU())}"></label><label>Şifre<span class="pw"><input type="password" name="p" autocomplete="current-password" required><button type="button" class="link" data-act="showpw" aria-label="Şifreyi göster">göster</button></span></label>
   <p class="err">${esc(st.err||'')}</p><button class="btn pri" ${st.busy?'disabled':''}>Giriş yap</button></form>
   ${installEv&&!standalone()?`<div class="box" style="border-color:var(--gr)"><b>Bu siteyi uygulama olarak yükleyin</b><p class="demo">Telefonunuzda simgesiyle açılır, adres çubuğu olmadan tam ekran çalışır.</p>${installBtn()}</div>`:standalone()?'':'<p class="demo">Telefonunuzda Paylaş › <b>Ana Ekrana Ekle</b> derseniz uygulama gibi açılır.</p>'}
   ${location.hash==='#kurulum'?'<button class="link" data-act="gosetup">İlk kurulum (sadece koç, bir kez)</button>':''}</div></div></div>`}
@@ -928,7 +985,7 @@ function reportCard(mode){const r=st.reports[st.day],i=dayInfo(st.sid,st.day);
   const txt=r?reportText(stuName(),st.day,dayT(st.day),i,r,streak(st.reports),lessonsOn(st.sdoc,st.day)):'';
   if(mode==='veli')return r?.note?`<div class="card"><h3>Öğrencinin gün sonu notu</h3><p>${esc(r.note)}</p></div>`:'';
   return `<div class="card"><h3>Gün sonu raporu</h3>
-  ${mode==='ogrenci'?`<p class="demo">Sayaç kullanmadıysan bugün toplam kaç saat çalıştığını yaz. Notunda zorlandığın konuları, eksik kalan görevin nedenini anlat.</p>
+  ${mode==='ogrenci'?`${!r&&st.day===TODAY?repBanner():`<p class="demo">⏰ Son gönderim saati: <b>23:30</b></p>`}<p class="demo">Sayaç kullanmadıysan bugün toplam kaç saat çalıştığını yaz. Notunda zorlandığın konuları, eksik kalan görevin nedenini anlat.</p>
   <form class="form" data-f="report" data-key="rep${esc(st.sid)}${st.day}"><label>Bugün çalıştığım süre (saat)<input type="number" name="h" step="0.25" min="0" max="18" value="${i.manual?esc(i.manual/60):''}" placeholder="${i.timer?'sayaç: '+(i.timer/60).toFixed(1):'örn. 4.5'}"></label>
   <label class="wide">Notum<textarea name="note" placeholder="Bugün nasıl geçti?">${esc(r?.note||'')}</textarea></label>
   <button class="btn pri wide">${r?'Raporu güncelle':'Günü bitir, raporu kaydet'}</button></form>`:''}
@@ -951,10 +1008,10 @@ function vParent(){const s=sum(st.day),i=dayInfo(st.sid,st.day),p=s.n?Math.round
 
 function vToday(){if(!st.students.length)return `<main class="band"><div class="wrap card"><h2>Hoş geldiniz</h2><p>Henüz öğrenci yok. <b>Öğrenciler</b> sekmesinden ilk öğrencinizi ve velisini ekleyin.</p></div></main>`;
   const rows=st.students.map(x=>{const o=st.ov[x.id]||{tasks:[],exams:[],reports:{}},d=o.tasks.filter(t=>t.done).length,i=dayInfo(x.id,TODAY),s=status(x.id),xl=lvlOf(x),e=examsOf(o.exams,xl==='yks'?'TYT':'LGS').pop();
-    return `<tr><td><b>${esc(x.name)}</b><br><small class="no">${esc(x.cls)}${lvlOf(x)==='yks'?'':' · '+(lvlOf(x)==='lgs'?'LGS':'Ortaokul')}</small></td>
+    return `<tr><td><b>${esc(x.name)}</b><br><small class="no">${esc(x.cls)}${lvlOf(x)==='yks'?'':' · '+(lvlOf(x)==='lgs'?'LGS':'Ortaokul')}</small>${parentAway(x)}</td>
     <td><span class="dot ${s.c}"></span>${esc(s.t)}${s.since&&s.c!=='yok'?`<br><small class="no"><span data-live="since" data-ts="${s.since}">${hm((Date.now()-s.since)/60000)}</span></small>`:''}</td>
     <td>${startCell(x)}</td><td class="n">${d}/${o.tasks.length}</td><td class="n" data-live="total" data-key="${esc(x.id)}">${hm(i.min)}</td>
-    <td>${o.rep?`<span class="ok">Geldi ${esc(o.rep.sent)}</span>${o.rep.waAt?' <small>· veliye ✓</small>':''}${o.rep.note?`<br><small>${esc(o.rep.note)}</small>`:''}`:'<span class="no">Bekleniyor</span>'}</td>
+    <td>${o.rep?`<span class="ok">Geldi ${esc(o.rep.sent)}</span>${o.rep.late?' <small class="warn">· geç</small>':''}${o.rep.waAt?' <small>· veliye ✓</small>':''}${o.rep.note?`<br><small>${esc(o.rep.note)}</small>`:''}`:'<span class="no">Bekleniyor</span>'}</td>
     <td class="n">${e?fN(total(e))+(xl==='yks'?'':` <small class="no">${xl==='lgs'?'LGS':'dnm'}</small>`):'—'}</td>
     <td><div class="row"><button class="btn sm" data-act="open" data-sid="${esc(x.id)}">Programı aç</button>${o.rep?`<button class="btn sm wa" data-act="ovsend" data-sid="${esc(x.id)}">Raporu ilet</button>`:''}</div></td></tr>`}).join('');
   const ox=st.ovSend&&st.students.find(s=>s.id===st.ovSend),oo=ox&&st.ov[ox.id];
@@ -1003,8 +1060,8 @@ function vProgram(){if(!st.sid)return vToday();const sd=st.sdoc||{},ps=sd.phones
 
 function vStudents(){const c=st.created;
   return `<main class="band"><div class="wrap grid"><section><div class="card"><h2>Öğrencilerim (${st.students.length})</h2>
-  ${st.students.length?`<table class="stack"><thead><tr><th>Öğrenci</th><th>Hesaplar</th><th>Veli telefonu</th><th></th></tr></thead><tbody>${st.students.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small class="no">${esc(s.cls)}</small></td>
-  <td>${(s.accounts||[]).map(a=>`${a.role==='veli'?'Veli':'Öğrenci'}: <b>${esc(a.username)}</b>`).join('<br>')}</td>
+  ${st.students.length?`<table class="stack"><thead><tr><th>Öğrenci</th><th>Hesaplar · giriş takibi <small class="no">(sadece siz görürsünüz)</small></th><th>Veli telefonu</th><th></th></tr></thead><tbody>${st.students.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small class="no">${esc(s.cls)}</small></td>
+  <td>${(s.accounts||[]).map(a=>`${a.role==='veli'?'Veli':'Öğrenci'}: <b>${esc(a.username)}</b>${a.role==='veli'&&st.students.filter(x=>(x.accounts||[]).some(y=>y.uid===a.uid)).length>1?' <span class="chip">👨‍👩‍👧‍👦 kardeş</span>':''}${visitInfo(a.uid)}`).join('')}</td>
   <td>${(s.phones||[]).filter(p=>p.tel).map(p=>esc((p.name||'Veli')+': '+p.tel)).join('<br>')||'<span class="no">yok – Program › Öğrenci bilgileri</span>'}</td>
   <td><button class="btn sm gh" data-act="delstu" data-sid="${esc(s.id)}">${st.confirm===s.id?'Emin misiniz? Tekrar dokunun':'Sil'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Henüz öğrenci yok.</p>'}</div>
   ${c?`<div class="card box"><h3>Hesaplar oluşturuldu</h3><p>Bu bilgileri şimdi iletin; şifreler bir daha gösterilmez.</p><pre class="msg">${esc(c)}</pre><div class="row"><button class="btn sm pri" data-act="copycred">Kopyala</button><button class="btn sm gh" data-act="closecred">Kapat</button></div></div>`:''}
@@ -1012,7 +1069,8 @@ function vStudents(){const c=st.created;
   <label class="wide">Ad soyad<input name="name" required></label><label>Sınıf${clsSelect('')}</label>
   <label>Alan (lise)<select name="alan">${Object.entries(ALAN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
   <label>Öğrenci kullanıcı adı<input name="su" autocapitalize="none" required></label><label>Öğrenci şifresi<input name="sp" minlength="6" required></label>
-  <label>Veli kullanıcı adı<input name="pu" autocapitalize="none"></label><label>Veli şifresi<input name="pp" minlength="6"></label>
+  ${veliAccounts().length?`<label class="wide">Veli hesabı<select name="pex"><option value="">Yeni veli hesabı aç</option><optgroup label="Kardeşinin velisi (aynı hesapla iki çocuğu da görür)">${veliOpts()}</optgroup></select></label>`:''}
+  <label>Veli kullanıcı adı<input name="pu" autocapitalize="none" placeholder="kardeş velisi seçtiyseniz boş"></label><label>Veli şifresi<input name="pp" minlength="6"></label>
   <label class="wide">Öğrenci telefonu (isteğe bağlı)<input name="stel" type="tel" placeholder="0555 000 00 00"></label>
   <label>Veli adı<input name="pn" placeholder="Anne"></label><label>Veli telefonu (WhatsApp)<input name="pt" type="tel" placeholder="0532 123 45 67"></label>
   <p class="demo wide">Veli alanlarını boş bırakırsanız sadece öğrenci hesabı açılır.</p>
@@ -1022,11 +1080,15 @@ function vStudents(){const c=st.created;
   <label class="wide">Kime<select name="to"><option value="hepsi">Tüm öğrenciler ve veliler</option><option value="ogrenci">Sadece öğrenciler</option><option value="veli">Sadece veliler</option></select></label>
   <label class="wide">Başlık<input name="title" required placeholder="örn. Bayram programı"></label><label class="wide">Mesaj<textarea name="body" required></textarea></label>
   <button class="btn pri wide" ${!st.students.length?'disabled':''}>Herkese gönder</button></form></div>
-  <div class="card"><h2>Ek hesap</h2><p class="demo">İkinci veli ya da şifresini unutan biri için yeni hesap. Aynı kullanıcı adının eski hesabı önce Firebase'den silinmeli.</p><form class="form" data-f="newacc">
+  <div class="card"><h2>Ek hesap</h2><p class="demo">İkinci veli ya da şifresini unutan biri için yeni hesap. Aynı kullanıcı adını yazarsanız eski şifre geçersiz olur, yeni şifre geçerli olur.</p><form class="form" data-f="newacc">
   <label class="wide">Hesap türü<select name="role"><option value="veli">Veli</option><option value="ogrenci">Öğrenci</option></select></label>
   <label class="wide">Öğrenci<select name="sid">${st.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
   <label>Kullanıcı adı<input name="pu" autocapitalize="none" required></label><label>Şifre<input name="pp" minlength="6" required></label>
-  <button class="btn pri wide" ${st.busy||!st.students.length?'disabled':''}>Hesap aç</button></form></div></aside></div></main>`}
+  <button class="btn pri wide" ${st.busy||!st.students.length?'disabled':''}>Hesap aç</button></form></div>
+  ${veliAccounts().length&&st.students.length>1?`<div class="card"><h2>👨‍👩‍👧‍👦 Kardeşleri bağla</h2><p class="demo">Aynı ailenin iki çocuğu sizdeyse veli tek hesapla ikisini de görür; panelin üstündeki <b>Çocuklarım</b> düğmeleriyle geçiş yapar. Veli telefonu da kopyalanır.</p><form class="form" data-f="linkkid">
+  <label class="wide">Veli hesabı<select name="pex">${veliOpts()}</select></label>
+  <label class="wide">Bağlanacak çocuk<select name="sid">${st.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+  <button class="btn pri wide" ${st.busy?'disabled':''}>Bağla</button></form></div>`:''}</aside></div></main>`}
 
 /* form değerlerini koruyarak çiz */
 function snapForms(){const v={};let f=null;root.querySelectorAll('form[data-key] [name]').forEach(el=>{if(el.type==='file')return;const k=el.form.dataset.key+':'+el.name;v[k]=el.type==='checkbox'?el.checked:el.value;
@@ -1061,8 +1123,12 @@ function exCalc(){const f=root.querySelector('form[data-f=exam]');if(!f)return;l
 /* ---------------- işlemler ---------------- */
 const tref=id=>sref(st.sid,'tasks',id),findT=id=>st.tasks.find(t=>t.id===id);
 const run=async(f,ok)=>{try{await f();if(ok)toast(ok)}catch(e){console.error(e);toast(msg(e))}};
-async function makeAccount(u,p){const name=uname(u);if(name.length<3)throw{code:'auth/invalid-email'};
-  const c=await A.createUserWithEmailAndPassword(sec,mail(name),p);await A.signOut(sec);return{uid:c.user.uid,username:name}}
+const nameOwner=(name,exceptSid)=>st.students.find(s=>s.id!==exceptSid&&(s.accounts||[]).some(a=>a.username===name));
+async function makeAccount(u,p,exceptSid){const name=uname(u);if(name.length<3)throw{code:'auth/invalid-email'};
+  const ow=nameOwner(name,exceptSid);if(ow)throw{code:'x',message:`"${name}" kullanıcı adı ${ow.name} için kullanılıyor. Başka bir ad seçin.`};
+  for(let n=1;n<=20;n++){try{const em=mail(name,n),c=await A.createUserWithEmailAndPassword(sec,em,p);await A.signOut(sec);return{uid:c.user.uid,username:name,email:em}}
+    catch(x){if(x?.code!=='auth/email-already-in-use')throw x}}
+  throw{code:'x',message:'Bu kullanıcı adı çok kez kullanılmış, başka bir ad seçin.'}}
 async function timer(act){const k=TODAY,dd=st.days[st.sid+'|'+k]||{},ses=(dd.sessions||[]).map(x=>({...x})),now=Date.now();
   const close=()=>{const l=ses[ses.length-1];if(l&&!l.e)l.e=now};let state;
   if(act==='start'){close();ses.push({s:now,e:null});state='calisiyor'}else if(act==='pause'){close();state='mola'}else{close();state='bitti'}
@@ -1076,9 +1142,11 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act;
   if(a==='gosetup'){st.screen='setup';st.err='';render()}
   else if(a==='gologin'){st.screen='login';st.err='';render()}
-  else if(a==='out'){st.pw=false;await A.signOut(auth)}
+  else if(a==='out'){if(st.screen==='app'&&st.role!=='koc'&&!st.outAsk){st.outAsk=true;render();setTimeout(()=>{st.outAsk=false;render()},4000);return}st.outAsk=false;st.pw=false;await A.signOut(auth)}
+  else if(a==='showpw'){const i=b.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'göster':'gizle'}
   else if(a==='pw'){st.pw=!st.pw;render()}
   else if(a==='tab'){st.tab=b.dataset.k;st.confirm=null;st.exSend=null;st.ovSend=null;st.karne=false;scrollTo(0,0);render()}
+  else if(a==='kid'){const id=b.dataset.sid;if(id===st.sid)return;st.sid=id;try{localStorage.setItem('kid-'+auth.currentUser.uid,id)}catch{}st.day=TODAY;st.bell=false;st.exSend=null;st.mClosed=false;subWeek();scrollTo(0,0);render();logVisit()}
   else if(a==='open'){st.sid=b.dataset.sid;st.tab='program';st.day=TODAY;st.ai=null;st.karne=false;subWeek();render()}
   else if(a==='ovsend'){st.ovSend=st.ovSend===b.dataset.sid?null:b.dataset.sid;render()}
   else if(a==='day'){st.day=b.dataset.k;render()}
@@ -1093,7 +1161,7 @@ document.addEventListener('click',async e=>{
   else if(a==='copy'||a==='copyw'){const src=a==='copy'?dayT(st.day):st.tasks,shift=a==='copy'?1:7;if(!src.length)return toast('Kopyalanacak görev yok');
     run(async()=>{const bt=writeBatch(db);src.forEach(t=>bt.set(doc(scol(st.sid,'tasks')),{d:add(t.d,shift),sub:t.sub,topic:t.topic,o:t.o||0,done:false}));await bt.commit();st.day=add(st.day,shift);subWeek();render()},src.length+' görev kopyalandı')}
   else if(a==='delstu'){const id=b.dataset.sid;if(st.confirm!==id){st.confirm=id;render();return}st.confirm=null;const s=st.students.find(x=>x.id===id);
-    run(async()=>{const bt=writeBatch(db);(s.accounts||[]).forEach(x=>bt.delete(doc(db,'users',x.uid)));bt.delete(sref(id));await bt.commit()},'Öğrenci silindi, hesaplarının erişimi kapatıldı')}
+    run(()=>deleteStudent(s),'Öğrenci ve ona ait bütün kayıtlar silindi')}
   else if(a==='copytxt'){try{await navigator.clipboard.writeText(st.copy[b.dataset.id]);toast('Mesaj kopyalandı')}catch{toast('Kopyalanamadı, metni elle seçin')}}
   else if(a==='copycred'){try{await navigator.clipboard.writeText(st.created);toast('Kopyalandı')}catch{toast('Kopyalanamadı, metni elle seçin')}}
   else if(a==='closecred'){st.created=null;render()}
@@ -1141,6 +1209,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='who'){st.sid=t.value;st.ai=null;st.exSend=null;st.karne=false;subWeek();render()}
   else if(t.dataset.act==='extype'){st.exType=t.value;render()}
   else if(t.dataset.act==='exalan'){st.exAlan=t.value;render()}
+  else if(['pty','pal','pmode'].includes(t.dataset.act)){const fm=t.form;if(fm?.d?.value)st.pD=fm.d.value;if(t.dataset.act==='pty')st.pTy=t.value;else if(t.dataset.act==='pal')st.pAl=t.value;else st.pMode=t.value;st.pOpen=true;render()}
   else if(t.id==='photo'&&t.files[0])readPhoto(t.files[0]);
   else if(t.dataset.act==='bprog'){run(()=>updateDoc(sref(st.sid,'books',t.dataset.id),{prog:+t.value}))}
   else if(t.dataset.act==='bstat'){const v=t.value;run(()=>updateDoc(sref(st.sid,'books',t.dataset.id),{status:v,...(v==='bitti'?{prog:100}:{})}))}
@@ -1150,7 +1219,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.act==='wimg'&&t.files[0]){const f=t.files[0];compress(f).then(u=>{st.wimg=u;render()}).catch(x=>toast(x.message))}
   else if(t.dataset.ai){const it=st.ai.items[+t.dataset.i];it[t.dataset.ai]=t.type==='checkbox'?t.checked:t.value}});
 document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,f=new FormData(fm),id=fm.dataset.f,clear=()=>{fm.reset();if(fm.dataset.key)fm.removeAttribute('data-key')};
-  if(id==='login'){st.busy=true;st.err='';render();try{await A.signInWithEmailAndPassword(auth,mail(f.get('u')),f.get('p'))}catch(x){st.err=msg(x);st.screen='login'}st.busy=false;if(st.screen==='login')render()}
+  if(id==='login'){st.busy=true;st.err='';render();try{await A.signInWithEmailAndPassword(auth,await loginMail(f.get('u')),f.get('p'));try{localStorage.setItem('lastU',uname(f.get('u')))}catch{}}catch(x){st.err=msg(x);st.screen='login'}st.busy=false;if(st.screen==='login')render()}
   else if(id==='setup'){st.busy=true;st.err='';render();
     try{const c=await A.createUserWithEmailAndPassword(auth,mail(f.get('u')),f.get('p'));
       try{await setDoc(doc(db,'config','coach'),{uid:c.user.uid,username:uname(f.get('u'))})}catch(x){await c.user.delete().catch(()=>{});await A.signOut(auth);throw{code:'x',message:'Kurulum zaten yapılmış.'}}
@@ -1160,7 +1229,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
   else if(id==='task'){const o=Math.max(0,...dayT(st.day).map(t=>t.o||0))+1;const topic=String(f.get('topic')).trim();fm.topic.value='';
     run(()=>addDoc(scol(st.sid,'tasks'),{d:st.day,sub:f.get('sub'),topic,o,done:false}),'Görev eklendi')}
   else if(id==='report'){const note=String(f.get('note')||'').trim(),h=parseFloat(String(f.get('h')).replace(',','.'))||0;
-    run(async()=>{const bt=writeBatch(db);bt.set(sref(st.sid,'reports',st.day),{note,sent:clock(Date.now()),at:serverTimestamp()},{merge:true});bt.set(sref(st.sid,'days',st.day),{d:st.day,manualMin:Math.round(h*60)},{merge:true});await bt.commit()},'Rapor kaydedildi. Şimdi veline gönder 👇')}
+    run(async()=>{const bt=writeBatch(db);bt.set(sref(st.sid,'reports',st.day),{note,sent:clock(Date.now()),late:st.day===TODAY&&repLeft()<0,at:serverTimestamp()},{merge:true});bt.set(sref(st.sid,'days',st.day),{d:st.day,manualMin:Math.round(h*60)},{merge:true});await bt.commit()},'Rapor kaydedildi. Şimdi veline gönder 👇')}
+  else if(id==='pastex'){const ty=EXT().includes(f.get('type'))?f.get('type'):PE(),al=ty==='AYT'?(f.get('alan')||alanOf()):null,rows=rowsOf(ty,al),m=f.get('mode'),d=f.get('d');
+    if(!d||d>TODAY)return toast('Geçmiş bir tarih seçin');const res={},nets={};let tot=0;
+    if(m==='tot')tot=parseFloat(String(f.get('tot')).replace(',','.'))||0;
+    else rows.forEach(([k],i)=>{if(m==='dy'){const dd=+f.get('d_'+i)||0,yy=+f.get('y_'+i)||0;if(!dd&&!yy)return;res[k]=[dd,yy];nets[k]=Math.round((dd-yy/wDiv(ty))*100)/100}else{const v=String(f.get('n_'+i)||'').replace(',','.');if(v==='')return;nets[k]=+v}tot+=nets[k]});
+    if(!tot&&!Object.keys(nets).length)return toast('En az bir net girin');
+    st.pD=d;run(async()=>{await addDoc(scol(st.sid,'exams'),{d,type:ty,alan:al,name:String(f.get('name')||'').trim(),res,nets,total:Math.round(tot*100)/100,past:true,by:st.role,at:serverTimestamp()});fm.reset();st.pOpen=true;render()},'Geçmiş deneme eklendi ✓ Sıradakini girebilirsin')}
   else if(id==='exam'){const ty=EXT().includes(f.get('type'))?f.get('type'):PE(),al=ty==='AYT'?(f.get('alan')||alanOf()):null,rows=rowsOf(ty,al),res={},nets={};let tot=0;
     rows.forEach(([k],i)=>{const d=+f.get('d_'+i)||0,y=+f.get('y_'+i)||0,n=Math.round((d-y/wDiv(ty))*100)/100;res[k]=[d,y];nets[k]=n;tot+=n});
     if(!rows.some((_,i)=>+f.get('d_'+i)||+f.get('y_'+i)))return toast('En az bir dersin doğru/yanlış sayısını girin');
@@ -1187,23 +1262,48 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
   else if(id==='info'){const ph=[[f.get('p1n'),f.get('p1t')],[f.get('p2n'),f.get('p2t')]].filter(p=>String(p[1]||'').trim()).map(([n,t])=>({name:String(n||'Veli').trim()||'Veli',tel:String(t).trim()}));
     if(ph.some(p=>tel(p.tel).length<11))return toast('Telefonu 0532 123 45 67 biçiminde girin');
     run(()=>updateDoc(sref(st.sid),{name:String(f.get('name')).trim(),cls:String(f.get('cls')||'').trim(),alan:f.get('alan'),stel:String(f.get('stel')||'').trim(),startGoal:String(f.get('startGoal')||''),phones:ph}),'Bilgiler kaydedildi')}
-  else if(id==='newstu'){const name=String(f.get('name')).trim(),pu=f.get('pu'),pp=f.get('pp'),pt=String(f.get('pt')||'').trim();
+  else if(id==='newstu'){const name=String(f.get('name')).trim(),pex=f.get('pex')||'',pu=pex?'':f.get('pu'),pp=pex?'':f.get('pp'),pt=String(f.get('pt')||'').trim();
     if((pu&&!pp)||(!pu&&pp))return toast('Veli için hem kullanıcı adı hem şifre girin');
+    const su=uname(f.get('su'));if(nameOwner(su))return toast(`"${su}" kullanıcı adı ${nameOwner(su).name} için kullanılıyor`);if(pu&&nameOwner(uname(pu)))return toast(`"${uname(pu)}" kullanıcı adı ${nameOwner(uname(pu)).name} için kullanılıyor. Kardeşin velisiyse yukarıdan seçin.`);
     if(pt&&tel(pt).length<11)return toast('Telefonu 0532 123 45 67 biçiminde girin');
     st.busy=true;render();
     try{const sid=doc(collection(db,'students')).id,acc=[];
       const s=await makeAccount(f.get('su'),f.get('sp'));acc.push({...s,role:'ogrenci'});
       if(pu)try{const p=await makeAccount(pu,pp);acc.push({...p,role:'veli'})}catch(x){toast('Veli hesabı açılamadı: '+msg(x))}
-      const bt=writeBatch(db);bt.set(sref(sid),{name,cls:String(f.get('cls')||'').trim(),alan:f.get('alan'),stel:String(f.get('stel')||'').trim(),note:'',accounts:acc,phones:pt?[{name:String(f.get('pn')||'Veli').trim()||'Veli',tel:pt}]:[],lessons:[],created:serverTimestamp()});
-      acc.forEach(x=>bt.set(doc(db,'users',x.uid),{role:x.role,studentId:sid,username:x.username}));await bt.commit();
-      st.created=`${CONFIG.SITE_NAME}\nAdres: ${SITE}\n\n${name}\n`+acc.map(x=>`${x.role==='veli'?'Veli':'Öğrenci'} kullanıcı adı: ${x.username}\nŞifre: ${x.role==='veli'?pp:f.get('sp')}`).join('\n\n')+`\n\nİpucu: Siteyi açıp Paylaş › Ana Ekrana Ekle derseniz uygulama gibi kullanabilirsiniz.`;
+      const bt=writeBatch(db);let phones=pt?[{name:String(f.get('pn')||'Veli').trim()||'Veli',tel:pt}]:[],linked=null;
+      if(pex){const l=await linkParent(pex,sid,bt);acc.push(l.acc);linked=l.acc.username;if(!phones.length)phones=l.phones}
+      bt.set(sref(sid),{name,cls:String(f.get('cls')||'').trim(),alan:f.get('alan'),stel:String(f.get('stel')||'').trim(),note:'',accounts:acc.map(({email,...a})=>a),phones,lessons:[],created:serverTimestamp()});
+      acc.forEach(x=>{if(x.email){bt.set(doc(db,'users',x.uid),{role:x.role,studentId:sid,username:x.username});bt.set(doc(db,'unames',x.username),{email:x.email})}});await bt.commit();
+      st.created=`${CONFIG.SITE_NAME}\nAdres: ${SITE}\n\n${name}\n`+acc.map(x=>x.email?`${x.role==='veli'?'Veli':'Öğrenci'} kullanıcı adı: ${x.username}\nŞifre: ${x.role==='veli'?pp:f.get('sp')}`:`Veli: mevcut hesabınızla (${x.username}) girin. Üstteki "Çocuklarım" düğmeleriyle iki çocuğunuz arasında geçiş yapabilirsiniz.`).join('\n\n')+`\n\nİpucu: Siteyi açıp Paylaş › Ana Ekrana Ekle derseniz uygulama gibi kullanabilirsiniz.`;
       fm.reset();toast('Öğrenci eklendi')}catch(x){toast(msg(x))}st.busy=false;render()}
+  else if(id==='linkkid'){const uid=f.get('pex'),sid=f.get('sid'),s=st.students.find(x=>x.id===sid);if(!uid||!s)return;
+    if((s.accounts||[]).some(a=>a.uid===uid))return toast('Bu veli zaten bu çocuğa bağlı');
+    run(async()=>{const bt=writeBatch(db),l=await linkParent(uid,sid,bt);bt.update(sref(sid),{accounts:[...(s.accounts||[]),l.acc],...((s.phones||[]).length?{}:{phones:l.phones})});await bt.commit()},'Bağlandı; veli artık iki çocuğunu da görür')}
   else if(id==='newacc'){const sid=f.get('sid'),s=st.students.find(x=>x.id===sid);st.busy=true;render();
-    try{const role=f.get('role')==='ogrenci'?'ogrenci':'veli',p=await makeAccount(f.get('pu'),f.get('pp'));const old=(s.accounts||[]).filter(a=>a.username===p.username);const acc=[...(s.accounts||[]).filter(a=>a.username!==p.username),{...p,role}];
-      const bt=writeBatch(db);old.forEach(a=>bt.delete(doc(db,'users',a.uid)));bt.set(doc(db,'users',p.uid),{role,studentId:sid,username:p.username});bt.update(sref(sid),{accounts:acc});await bt.commit();
+    try{const role=f.get('role')==='ogrenci'?'ogrenci':'veli',p=await makeAccount(f.get('pu'),f.get('pp'),sid);const old=(s.accounts||[]).filter(a=>a.username===p.username);const acc=[...(s.accounts||[]).filter(a=>a.username!==p.username),{...p,role}];
+      const bt=writeBatch(db);old.forEach(a=>bt.delete(doc(db,'users',a.uid)));bt.set(doc(db,'users',p.uid),{role,studentId:sid,username:p.username});bt.set(doc(db,'unames',p.username),{email:p.email});bt.update(sref(sid),{accounts:acc.map(({email,...a})=>a)});await bt.commit();
       st.created=`${CONFIG.SITE_NAME}\nAdres: ${SITE}\n\n${s.name} — ${role==='veli'?'veli':'öğrenci'} girişi\nKullanıcı adı: ${p.username}\nŞifre: ${f.get('pp')}`;fm.reset();toast('Hesap açıldı')}catch(x){toast(msg(x))}st.busy=false;render()}
 });
 
+/* ---------------- öğrenciyi her şeyiyle silme ---------------- */
+async function deleteStudent(s){const id=s.id;toast('Siliniyor… kapatmayın');
+  const refs=[];for(const c of SUBCOLS){const q=await getDocs(scol(id,c));q.forEach(d=>refs.push(d.ref))}
+  for(let i=0;i<refs.length;i+=400){const bt=writeBatch(db);refs.slice(i,i+400).forEach(r=>bt.delete(r));await bt.commit()}
+  const bt=writeBatch(db);
+  for(const a of (s.accounts||[])){const others=st.students.filter(x=>x.id!==id&&(x.accounts||[]).some(y=>y.uid===a.uid)).map(x=>x.id);
+    if(a.role==='veli'&&others.length){bt.set(doc(db,'users',a.uid),{role:'veli',studentId:others[0],studentIds:others,username:a.username});continue}
+    bt.delete(doc(db,'users',a.uid));bt.delete(doc(db,'visits',a.uid));if(a.username&&!nameOwner(a.username,id))bt.delete(doc(db,'unames',a.username))}
+  bt.delete(sref(id));await bt.commit();if(st.sid===id){st.sid=st.students.find(x=>x.id!==id)?.id||null;wkKey='';st.sdoc=null}}
+/* ---------------- kardeşler: bir veli hesabı, birden çok çocuk ---------------- */
+const veliAccounts=()=>{const m={};st.students.forEach(s=>(s.accounts||[]).filter(a=>a.role==='veli').forEach(a=>{(m[a.uid]=m[a.uid]||{...a,kids:[]}).kids.push(s.name.split(' ')[0])}));return Object.values(m)};
+const veliOpts=()=>veliAccounts().map(a=>`<option value="${esc(a.uid)}">${esc(a.username)} (${esc(a.kids.join(', '))} velisi)</option>`).join('');
+async function linkParent(uid,sid,bt){const u=await getDoc(doc(db,'users',uid)),d=u.exists()?u.data():null;if(!d||d.role!=='veli')throw{code:'x',message:'Veli hesabı bulunamadı'};
+  const ids=[...new Set([...(d.studentIds||[d.studentId]),sid].filter(Boolean))];bt.set(doc(db,'users',uid),{role:'veli',studentId:d.studentId||sid,studentIds:ids,username:d.username});
+  const sib=st.students.find(x=>(x.accounts||[]).some(a=>a.uid===uid));return{acc:{uid,username:d.username,role:'veli'},phones:sib?.phones||[]}}
+async function loadKids(){const ids=st.profile?.studentIds||[];if(ids.length<2){st.kids=[];return}
+  st.kids=(await Promise.all(ids.map(async id=>{try{const d=await getDoc(sref(id));return d.exists()?{id,name:d.data().name}:null}catch{return null}}))).filter(Boolean);render()}
+function kidBar(){if(st.role!=='veli'||(st.kids||[]).length<2)return '';
+  return `<div class="kids" role="tablist" aria-label="Çocuk seçimi"><span class="no">Çocuklarım:</span>${st.kids.map(k=>`<button class="kid" data-act="kid" data-sid="${esc(k.id)}" aria-pressed="${k.id===st.sid}">${esc(k.name.split(' ')[0])}</button>`).join('')}</div>`}
 /* ---------------- fotoğraftan program (Gemini) ---------------- */
 let model=null;
 async function getModel(){if(model)return model;const M=await import(CDN("ai"));
