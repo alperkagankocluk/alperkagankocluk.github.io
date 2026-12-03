@@ -240,6 +240,7 @@ const CONFIG = {
   ai: {
     enabled: true,
     model: "gemini-3.5-flash",
+    fallback: ["gemini-3.5-flash-lite"],   // ana modelin günlük ücretsiz hakkı dolunca sırayla bunlar denenir
     recaptchaKey: "6Ld0xjcuAAAAAAb73EQGmI71Hmyoa0R4Qx-4MqfC",
     recaptchaType: "enterprise"
   }
@@ -614,7 +615,7 @@ Her deneme için: tur (${EXT().join(' veya ')}), tarih (YYYY-AA-GG; belgede yoks
 Okuyamadığın değeri UYDURMA. Ders ders bilgi yoksa dersler boş kalsın, sadece toplam_net yaz.
 SADECE şu JSON'u döndür:
 {"denemeler":[{"tur":"${PE()}","tarih":"","yayin":"","dersler":[{"ders":"Türkçe","dogru":null,"yanlis":null,"net":null}],"toplam_net":null}]}`;
-  const res=await (await getModel()).generateContent([prompt,...parts]);
+  const res=await aiGen([prompt,...parts]);
   const j=JSON.parse(res.response.text().replace(/^```(json)?|```$/g,'').trim());
   const nrm=x=>uname(String(x||'')).replace(/[^a-z]/g,'');
   return (j.denemeler||[]).map(o=>{const tu=String(o.tur||'').toUpperCase(),type=EXT().length===1?PE():tu.includes('AYT')?'AYT':'TYT',rows=rowsOf(type,al),nets={},res={};let t=0;
@@ -1013,7 +1014,7 @@ ${tl}
 
 SADECE şu JSON'u döndür:
 {"sinav":{"tur":"${PE()}","yayin":"","dersler":[{"ders":"Türkçe","dogru":0,"yanlis":0,"bos":0}]},"okunamadi":[],"ozet":"","guclu":[""],"oncelikler":[{"ders":"","konu":"","neden":"","ne_yapmali":""}],"plan":[""],"abi_notu":""}`;
-  const res=await (await getModel()).generateContent([prompt,...parts]);
+  const res=await aiGen([prompt,...parts]);
   const j=JSON.parse(res.response.text().replace(/^```(json)?|```$/g,'').trim());
   const doc={d:TODAY,at:Date.now(),by:st.role,note:note||'',files:files.length,sinav:j.sinav||{},okunamadi:j.okunamadi||[],ozet:String(j.ozet||''),guclu:(j.guclu||[]).map(String).slice(0,4),
     oncelikler:(j.oncelikler||[]).slice(0,6).map(o=>({ders:String(o.ders||''),konu:String(o.konu||''),neden:String(o.neden||''),ne:String(o.ne_yapmali||o.ne||'')})),plan:(j.plan||[]).map(String).slice(0,7),abi:String(j.abi_notu||'')};
@@ -1306,7 +1307,7 @@ document.addEventListener('click',async e=>{
   else if(a==='mprint'){const n=document.querySelector('.mnote');if(n){st.mnote=st.mnote||{};st.mnote[st.sid+st.mrep]=n.innerText}window.print()}
   else if(a==='pomo'){const k=+b.dataset.k;if(!k){st.pomo=null;render();return}st.pomo={w:k,b:k===25?5:10,ph:'w',end:Date.now()+k*60e3};st.pomoN=0;if(status(st.sid).c!=='on'){try{await timer('start')}catch{}}render()}
   else if(a==='pxread'){if(!st.pxFiles?.length)return;st.pxBusy=true;st.pxErr='';render();
-    try{st.pxFound=await readPastDocs(st.pxFiles);st.pxFiles=[];toast(st.pxFound.length?st.pxFound.length+' deneme bulundu, kontrol et':'Deneme bulunamadı')}catch(e){console.error(e);const m=String(e?.message||e);st.pxErr=/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı, birazdan tekrar deneyin.':/JSON/i.test(m)?'Belge okunamadı, tekrar deneyin.':'Okunamadı: '+m}
+    try{st.pxFound=await readPastDocs(st.pxFiles);st.pxFiles=[];toast(st.pxFound.length?st.pxFound.length+' deneme bulundu, kontrol et':'Deneme bulunamadı')}catch(e){console.error(e);const m=String(e?.message||e);st.pxErr=isQuota(m)?quotaMsg():/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı, birazdan tekrar deneyin.':/JSON/i.test(m)?'Belge okunamadı, tekrar deneyin.':'Okunamadı: '+m}
     st.pxBusy=false;st.pOpen=true;render()}
   else if(a==='pxclear'){st.pxFound=null;st.pxFiles=[];render()}
   else if(a==='pxsave'){const L=(st.pxFound||[]).filter(x=>x.sel);if(!L.length)return toast('Eklenecek deneme seçin');if(L.some(x=>!x.d))return toast('Seçili denemelerin hepsine tarih yazın');
@@ -1421,7 +1422,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
   else if(id==='bulk'){const to=f.get('to'),title=String(f.get('title')).trim(),body=String(f.get('body')).trim();
     run(async()=>{const bt=writeBatch(db);st.students.forEach(s=>bt.set(doc(scol(s.id,'msgs')),{to,type:'genel',title,body,at:Date.now(),readBy:{}}));await bt.commit();fm.reset()},st.students.length+' öğrenciye gönderildi')}
   else if(id==='anz'){if(!st.anFiles?.length)return toast('Önce ekran görüntüsü ya da PDF seçin');const note=String(f.get('note')||'').trim();st.anBusy=true;st.anErr='';render();
-    try{const a=await analyzeExam(st.anFiles,note);st.anFiles=[];st.anNew=a.id;fm.reset();toast('Analiz hazır 🧠')}catch(e){console.error(e);const m=String(e?.message||e);st.anErr=/app.?check|recaptcha/i.test(m)?'Güvenlik doğrulaması başarısız: '+m:/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı, birazdan tekrar deneyin. ('+m+')':/JSON/i.test(m)?'Yapay zekânın cevabı okunamadı, tekrar deneyin.':'Analiz yapılamadı: '+m}
+    try{const a=await analyzeExam(st.anFiles,note);st.anFiles=[];st.anNew=a.id;fm.reset();toast('Analiz hazır 🧠')}catch(e){console.error(e);const m=String(e?.message||e);st.anErr=isQuota(m)?quotaMsg():/app.?check|recaptcha/i.test(m)?'Güvenlik doğrulaması başarısız: '+m:/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı, birazdan tekrar deneyin. ('+m+')':/JSON/i.test(m)?'Yapay zekânın cevabı okunamadı, tekrar deneyin.':'Analiz yapılamadı: '+m}
     st.anBusy=false;render()}
   else if(id==='wnote'){run(()=>updateDoc(sref(st.sid,'wrongs',fm.dataset.id),{coachNote:String(f.get('n')||'').trim()}),'Not kaydedildi')}
   else if(id==='cnote'){run(()=>updateDoc(sref(st.sid),{note:String(f.get('note')||'').trim()}),'Not veliye iletildi')}
@@ -1473,8 +1474,14 @@ function kidBar(){if(st.role!=='veli'||(st.kids||[]).length<2)return '';
   return `<div class="kids" role="tablist" aria-label="Çocuk seçimi"><span class="no">Çocuklarım:</span>${st.kids.map(k=>`<button class="kid" data-act="kid" data-sid="${esc(k.id)}" aria-pressed="${k.id===st.sid}">${esc(k.name.split(' ')[0])}</button>`).join('')}</div>`}
 /* ---------------- fotoğraftan program (Gemini) ---------------- */
 let model=null;
-async function getModel(){if(model)return model;const M=await import(CDN("ai"));
-  model=M.getGenerativeModel(M.getAI(app,{backend:new M.GoogleAIBackend()}),{model:CONFIG.ai.model,generationConfig:{responseMimeType:'application/json',temperature:0.1}});return model}
+const models={};
+async function getModel(name=CONFIG.ai.model){if(models[name])return models[name];const M=await import(CDN("ai"));
+  return models[name]=M.getGenerativeModel(M.getAI(app,{backend:new M.GoogleAIBackend()}),{model:name,generationConfig:{responseMimeType:'application/json',temperature:0.1}})}
+const isQuota=e=>/\b429\b|quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(String(e?.message||e));
+/* Önce ana model; günlük ücretsiz hakkı dolarsa yedek modeller denenir */
+async function aiGen(parts){let last;for(const name of [CONFIG.ai.model,...(CONFIG.ai.fallback||[])]){try{return await (await getModel(name)).generateContent(parts)}catch(e){last=e;if(!isQuota(e))throw e}}throw last}
+function quotaMsg(){const n=new Date(),la=new Date(n.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),left=864e5-((la.getHours()*60+la.getMinutes())*60+la.getSeconds())*1000,r=new Date(n.getTime()+left);
+  return `Yapay zekânın bugünkü ücretsiz kullanım hakkı doldu (bütün öğrenciler için toplam günlük sınır). Sistemde hata yok; hak ${r.getDate()===n.getDate()?'bugün':'yarın'} saat ${clock(r.getTime())} itibarıyla yenileniyor; o saatten sonra tekrar deneyin.`}
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};
@@ -1488,12 +1495,12 @@ Programdaki her görevi çıkar. Günleri şu tarihlere eşle: ${days}. Gün bel
 Ders adını mümkünse şu listeden seç: ${SUBS().join(', ')}. Konu/görev alanına yazılanı olduğu gibi aktar (soru sayısı, kaynak adı vb. dahil).
 Okuyamadığın bir şeyi uydurma; emin olmadığın kelimenin yanına (?) koy.
 Sadece şu biçimde JSON döndür: {"gorevler":[{"tarih":"YYYY-MM-DD","ders":"","konu":""}]}`;
-    const res=await (await getModel()).generateContent([prompt,{inlineData:{data:await shrink(file),mimeType:'image/jpeg'}}]);
+    const res=await aiGen([prompt,{inlineData:{data:await shrink(file),mimeType:'image/jpeg'}}]);
     const txt=res.response.text().replace(/^```(json)?|```$/g,'').trim(),j=JSON.parse(txt),valid=new Set(DN.map((_,i)=>add(m,i)));
     const items=(j.gorevler||[]).map(g=>({on:true,d:valid.has(g.tarih)?g.tarih:m,sub:String(g.ders||'Diğer'),topic:String(g.konu||'')}));
     st.ai=items.length?{items}:{err:'Fotoğrafta görev bulunamadı. Daha net ve düz çekilmiş bir fotoğraf deneyin.'};
   }catch(e){console.error(e);const m=String(e?.message||e);
-    st.ai={err:/app.?check|attestation|recaptcha/i.test(m)?'Güvenlik doğrulaması (App Check) başarısız: '+m:/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı. Birkaç dakika sonra tekrar deneyin. ('+m+')':'Fotoğraf okunamadı: '+m}}
+    st.ai={err:isQuota(m)?quotaMsg():/app.?check|attestation|recaptcha/i.test(m)?'Güvenlik doğrulaması (App Check) başarısız: '+m:/Load failed|Failed to fetch|NetworkError/i.test(m)?'Yapay zekâ sunucusuna ulaşılamadı. Birkaç dakika sonra tekrar deneyin. ('+m+')':'Fotoğraf okunamadı: '+m}}
   render();
 }
 render();
