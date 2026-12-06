@@ -135,6 +135,7 @@ details.subj[open]>summary{border-bottom:1.5px solid var(--line)}
 .cd{background:var(--gr);color:var(--bg);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .cd .cdt{opacity:.75;font-size:14px;margin:0}.cdn{display:flex;gap:18px;margin-top:4px}.cdn div{display:grid}.cdn b{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(36px,6vw,56px);line-height:1}.cdn span{font-size:13px;opacity:.75}
 .cdr p{margin:2px 0;font-size:15px}.cd.mini{display:inline-flex;gap:8px;align-items:baseline;padding:8px 16px;border-radius:999px;margin:0}.cd.mini b{font-family:Archivo,sans-serif;font-size:26px}
+.exd{padding:6px 2px 10px}.exd h4{margin:14px 0 4px;font-size:15px}.kch{display:flex;flex-wrap:wrap;gap:6px}.chip.kbad{border-color:#cf2139;color:#cf2139}.anl{margin:4px 0 0;padding-left:20px}.anl li{margin:4px 0}tr.exdr td{background:var(--card)}
 .lvd{display:inline-flex;gap:3px}.lvd i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}.lvd i.on{background:#1f9d55}.card.sr{border-color:#1f9d55}
 .alr{border-color:#e0a100}.alrow{border-top:1px solid var(--line);padding:8px 0}.alrow ul{margin:4px 0 0;padding-left:18px}.alrow li{margin:2px 0}.btn.wa.sent{opacity:.55}
 .pomo{margin-top:18px;display:grid;gap:10px}.pch{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.75);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.pch[aria-pressed=true]{background:#cf2139;border-color:#cf2139;color:#fff}
@@ -397,7 +398,7 @@ const sec=A.getAuth(initializeApp(CONFIG.firebase,'hesap-olusturucu'));
 await A.setPersistence(sec,A.inMemoryPersistence).catch(()=>{});
 
 /* ---------------- durum ---------------- */
-const st={books:[],analyses:[],msgs:[],screen:'loading',role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,sid:null,day:TODAY,tab:'bugun',topics:{},wrongs:[],tExam:'TYT',open:{},wf:'acik',
+const st={books:[],analyses:[],msgs:[],screen:'loading',role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,seg:(()=>{try{return localStorage.getItem('seg')||'lise'}catch{return 'lise'}})(),sid:null,day:TODAY,tab:'bugun',topics:{},wrongs:[],tExam:'TYT',open:{},wf:'acik',
   tasks:[],reports:{},exams:[],sdoc:null,meta:{},days:{},ov:{},ai:null,created:null,busy:false,exType:'TYT'};
 let unsWeek=[],unsOv={},unsStu=null,unsVis=null,wkKey='';
 const clearSubs=()=>{unsWeek.forEach(u=>u());unsWeek=[];Object.values(unsOv).flat().forEach(u=>u());unsOv={};unsStu?.();unsStu=null;unsVis?.();unsVis=null;wkKey=''};
@@ -438,7 +439,7 @@ function subOverview(){
 let authGen=0;
 A.onAuthStateChanged(auth,async u=>{
   const gen=++authGen;clearSubs();
-  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,mClosed:false,mOpen:false,mStep:0,role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
+  Object.assign(st,{anOpen:{},open:{},anNew:null,prefill:null,bell:false,books:[],analyses:[],msgs:[],introClosed:false,introOpen:false,introStep:0,mClosed:false,mOpen:false,mStep:0,role:null,profile:null,students:[],visits:{},kids:[],outAsk:false,seg:(()=>{try{return localStorage.getItem('seg')||'lise'}catch{return 'lise'}})(),sid:null,ov:{},days:{},ai:null,created:null,tab:'bugun',day:TODAY,sdoc:null,meta:{},reports:{},exams:[]});
   if(!u){st.screen=st.screen==='setup'?'setup':'login';return render()}
   st.screen='loading';render();
   try{
@@ -489,6 +490,7 @@ function reportText(name,k,tasks,info,rep,str,lessons){
 function examText(name,x,list,meta){const p=prevOf(list,x),t=total(x),ty=etype(x);
   const L=[`📊 *${name}* – ${exLbl(ty)}${ty==='AYT'&&x.alan?' ('+(ALAN[x.alan]||x.alan)+')':''} deneme sonucu`,`📅 ${short(x.d)}${x.name?' · '+x.name:''}`,'',`Toplam: *${fN(t)} net*${p?`  (önceki ${fN(total(p))} → ${sign(t-total(p))} ${t>=total(p)?'⬆️':'⬇️'})`:''}`];
   Object.entries(x.nets||{}).forEach(([k,v])=>{const pv=p?.nets?.[k];L.push(`• ${k}: ${fN(v)}${pv!=null&&+pv!==+v?` (${sign(v-pv)})`:''}`)});
+  {const K=(x.konular||[]).filter(k=>k.y+k.b>0).sort((a,b)=>(b.y+b.b)-(a.y+a.b)).slice(0,5);if(K.length)L.push('','🔎 En çok kayıp olan konular: '+K.map(k=>k.konu+' ('+(k.y+k.b)+')').join(', '))}
   const h=meta?.[gKey(ty)];if(+h)L.push('',`🎯 Hedef: ${fN(h)} net · Hedefe ${t>=h?'ulaştı! 🎉':fN(h-t)+' net kaldı'}`);
   L.push('',`Detaylar: ${SITE}`);return L.join('\n')}
 function karneText(name,m){const ks=DN.map((_,i)=>add(m,i)),mins=ks.map(k=>dayInfo(st.sid,k).min),tot=mins.reduce((a,b)=>a+b,0),act=mins.filter(x=>x>0).length;
@@ -592,7 +594,7 @@ function examForm(){const ty=exTy(),al=st.exAlan||alanOf(),rows=rowsOf(ty,al);
   return `<form class="form" data-f="exam" data-key="ex${esc(st.sid)}${ty}${al}${st.prefill?.k||''}" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
   ${EXT().length>1?`<label>Tür<select name="type" data-act="extype">${EXT().map(k=>`<option ${ty===k?'selected':''}>${k}</option>`).join('')}</select></label>`:`<input type="hidden" name="type" value="${ty}">`}
   ${ty==='AYT'?`<label>Alan<select name="alan" data-act="exalan">${Object.entries(ALAN).map(([k,v])=>`<option value="${k}" ${al===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}
-  <label>Tarih<input type="date" name="d" value="${TODAY}" required></label>
+  <label>Tarih<input type="date" name="d" value="${esc(st.prefill?.d||TODAY)}" max="${TODAY}" required></label>${st.prefill?.d&&st.prefill.d!==TODAY?'<small class="no" style="align-self:end">tarih belgeden okundu</small>':''}
   <label class="wide">Yayın / deneme adı<input name="name" placeholder="${isY()?'örn. 3D Yayınları TYT-5':'örn. Hız Yayınları LGS-3'}" value="${esc(st.prefill?.name||'')}"></label>
   <div class="wide"><div class="dy h"><span>Ders</span><span>Doğru</span><span>Yanlış</span><span>Net</span></div>
   ${rows.map(([k,q],i)=>`<div class="dy" style="margin-top:6px"><span>${k} <small class="no">(${q})</small></span><input type="number" min="0" max="${q}" name="d_${i}" inputmode="numeric" aria-label="${k} doğru" value="${st.prefill?.rows?.[k]?.[0]??''}"><input type="number" min="0" max="${q}" name="y_${i}" inputmode="numeric" aria-label="${k} yanlış" value="${st.prefill?.rows?.[k]?.[1]??''}"><b data-net="${i}" style="text-align:right">0</b></div>`).join('')}
@@ -613,10 +615,10 @@ async function readPastDocs(files){
   const prompt=`Bu belge(ler) bir öğrencinin GEÇMİŞ deneme sınavı sonuçlarıdır (karne, sonuç sayfası, ekran görüntüsü olabilir). İçindeki HER denemeyi ayrı ayrı oku; bir belgede birden çok deneme olabilir.
 Sınav türleri ve dersler (soru sayısıyla):
 ${rowsTxt}
-Her deneme için: tur (${EXT().join(' veya ')}), tarih (YYYY-AA-GG; belgede yoksa ""), yayin (deneme/yayın adı), dersler (ders adlarını yukarıdaki listedeki gibi yaz; doğru ve yanlış varsa yaz, yoksa null; net varsa yaz), toplam_net.
+Her deneme için: tur (${EXT().join(' veya ')}), tarih (denemenin YAPILDIĞI tarih, YYYY-AA-GG; bugün ${TODAY}; yıl yazmıyorsa en yakın geçmiş tarihi seç; belgede yoksa ""), konular (belgede konu analizi tablosu varsa her konu: ders, konu, dogru, yanlis, bos; yoksa boş liste), yayin (deneme/yayın adı), dersler (ders adlarını yukarıdaki listedeki gibi yaz; doğru ve yanlış varsa yaz, yoksa null; net varsa yaz), toplam_net.
 Okuyamadığın değeri UYDURMA. Ders ders bilgi yoksa dersler boş kalsın, sadece toplam_net yaz.
 SADECE şu JSON'u döndür:
-{"denemeler":[{"tur":"${PE()}","tarih":"","yayin":"","dersler":[{"ders":"Türkçe","dogru":null,"yanlis":null,"net":null}],"toplam_net":null}]}`;
+{"denemeler":[{"tur":"${PE()}","tarih":"","yayin":"","dersler":[{"ders":"Türkçe","dogru":null,"yanlis":null,"net":null}],"konular":[],"toplam_net":null}]}`;
   const res=await aiGen([prompt,...parts]);
   const j=JSON.parse(res.response.text().replace(/^```(json)?|```$/g,'').trim());
   const nrm=x=>uname(String(x||'')).replace(/[^a-z]/g,'');
@@ -626,7 +628,7 @@ SADECE şu JSON'u döndür:
       v=Math.round(v*100)/100;nets[r[0]]=v;t+=v});
     const tot=Object.keys(nets).length?Math.round(t*100)/100:+o.toplam_net||0;
     const dd=/^\d{4}-\d{2}-\d{2}$/.test(String(o.tarih||''))&&o.tarih<=TODAY?o.tarih:'';
-    return{type,alan:type==='AYT'?al:null,d:dd,name:String(o.yayin||'').trim(),nets,res,total:tot,sel:tot>0}}).filter(x=>x.total||Object.keys(x.nets).length)}
+    return{type,alan:type==='AYT'?al:null,d:dd,name:String(o.yayin||'').trim(),nets,res,total:tot,konular:cleanKonu(o.konular),sel:tot>0}}).filter(x=>x.total||Object.keys(x.nets).length)}
 function pastCard(){const ty=EXT().includes(st.pTy)?st.pTy:PE(),al=st.pAl||alanOf(),rows=rowsOf(ty,al),m=st.pMode||'net',n=st.exams.filter(x=>x.past).length;
   return `<div class="card"><details ${st.pOpen?'open':''} data-act="popen"><summary><h2 style="display:inline">🗂️ Geçmiş denemeler</h2> ${n?`<span class="chip">${n} eklendi</span>`:''}</summary>
   <p class="demo">Koçluk başlamadan önce girdiğin denemeleri ekle; gelişim grafiğin ilk günden başlasın. Sadece toplam neti biliyorsan o da yeter. Bu denemeler veliye ayrıca gönderilmez.</p>
@@ -643,12 +645,23 @@ function pastCard(){const ty=EXT().includes(st.pTy)?st.pTy:PE(),al=st.pAl||alanO
      ?`<div class="dy" style="margin-top:6px"><span>${k} <small class="no">(${q})</small></span><input type="number" min="0" max="${q}" name="d_${i}" inputmode="numeric" aria-label="${k} doğru"><input type="number" min="0" max="${q}" name="y_${i}" inputmode="numeric" aria-label="${k} yanlış"><span></span></div>`
      :`<div class="dy" style="margin-top:6px;grid-template-columns:1fr 110px"><span>${k} <small class="no">(${q})</small></span><input type="number" step="0.25" min="${-q/wDiv(ty)}" max="${q}" name="n_${i}" inputmode="decimal" aria-label="${k} net" placeholder="net"></div>`).join('')}</div>`}
   <button class="btn pri wide">Geçmiş denemeyi ekle</button></form></details></div>`}
+const cleanKonu=L=>(Array.isArray(L)?L:[]).map(k=>({ders:String(k.ders||'').slice(0,40),konu:String(k.konu||'').slice(0,90),d:+k.dogru||0,y:+k.yanlis||0,b:+k.bos||0})).filter(k=>k.konu&&(k.d+k.y+k.b)>0).slice(0,150);
+function examDetail(x){const ty=etype(x),rows=rowsOf(ty,x.alan||alanOf()),K=x.konular||[],an=x.aid?st.analyses.find(a=>a.id===x.aid):null;
+  const dl=rows.map(([k,q])=>{const r=x.res?.[k],n=x.nets?.[k];if(r==null&&n==null)return '';const dd=r?r[0]:null,yy=r?r[1]:null,bb=r?Math.max(0,q-dd-yy):null,pc=n!=null?Math.max(0,Math.min(100,n/q*100)):0;
+    return `<tr><td>${esc(k)}</td><td class="n">${dd??'–'}</td><td class="n">${yy??'–'}</td><td class="n">${bb??'–'}</td><td class="n"><b>${n!=null?fN(n):'–'}</b> <small class="no">/ ${q}</small></td><td style="min-width:90px"><div class="mbar2"><i style="width:${pc}%"></i></div></td></tr>`}).join('');
+  const bad=K.filter(k=>k.y+k.b>0).sort((a,b)=>(b.y+b.b)-(a.y+a.b)),good=K.filter(k=>!k.y&&!k.b&&k.d);
+  const byD={};bad.forEach(k=>(byD[k.ders||'Diğer']=byD[k.ders||'Diğer']||[]).push(k));
+  return `<div class="exd">${dl?`<table class="mt"><tr><th>Ders</th><th class="n">D</th><th class="n">Y</th><th class="n">B</th><th class="n">Net</th><th></th></tr>${dl}</table>`:'<p class="no">Ders ders bilgi girilmemiş; sadece toplam net var.</p>'}
+  ${K.length?`<h4>Konu bazlı sonuç</h4>${bad.length?Object.entries(byD).map(([d,L])=>`<p style="margin:6px 0 2px"><b>${esc(d)}</b></p><div class="kch">${L.map(k=>`<span class="chip kbad">${esc(k.konu)} · ${k.y?k.y+' Y':''}${k.y&&k.b?' ':''}${k.b?k.b+' B':''}</span>`).join('')}</div>`).join(''):'<p>Bütün konularda tam doğru 👏</p>'}
+   ${good.length?`<p class="no" style="margin-top:8px">Tam doğru yapılan konular: ${good.slice(0,20).map(k=>esc(k.konu)).join(', ')}${good.length>20?'…':''}</p>`:''}`
+   :'<p class="no" style="margin-top:8px">Bu deneme için konu bazlı tablo yok. Sonuç belgesi yapay zekâ analiziyle yüklenirse konular burada görünür.</p>'}
+  ${an?.oncelikler?.length?`<h4>Koçun öncelik listesi</h4><ol class="anl">${an.oncelikler.map(o=>`<li><b>${esc(o.ders||'')}${o.konu?' · '+esc(o.konu):''}</b>${o.ne_yapmali?' – '+esc(o.ne_yapmali):''}</li>`).join('')}</ol>`:''}</div>`}
 function examTable(){const e=st.exams.slice().sort((a,b)=>a.d>b.d?-1:a.d<b.d?1:0);
   if(!e.length)return '<p class="empty">Henüz deneme girilmedi.</p>';
   return `<table class="stack"><thead><tr><th>Tarih</th><th>Deneme</th><th class="n">Toplam net</th><th></th></tr></thead><tbody>${e.map(x=>{const p=prevOf(st.exams,x),d=p?total(x)-total(p):null;
-    return `<tr><td>${short(x.d)}</td><td><b>${exLbl(etype(x))}</b>${x.past?' <span class="chip">geçmiş</span>':''}${x.alan&&etype(x)==='AYT'?' · '+esc(ALAN[x.alan]||x.alan):''}${x.name?'<br><small class="no">'+esc(x.name)+'</small>':''}<br><small>${Object.entries(x.nets||{}).map(([k,v])=>{const pv=p?.nets?.[k];return esc(k)+' '+fN(v)+(pv!=null&&+pv!==+v?` <span class="${v>pv?'up':'dn'}">${v>pv?'▲':'▼'}</span>`:'')}).join(' · ')}</small></td>
+    return `<tr class="exr" data-act="exopen" data-id="${esc(x.id)}" style="cursor:pointer"><td>${short(x.d)}</td><td><b>${exLbl(etype(x))}</b>${x.past?' <span class="chip">geçmiş</span>':''}${x.alan&&etype(x)==='AYT'?' · '+esc(ALAN[x.alan]||x.alan):''}${x.name?'<br><small class="no">'+esc(x.name)+'</small>':''}<br><small>${Object.entries(x.nets||{}).map(([k,v])=>{const pv=p?.nets?.[k];return esc(k)+' '+fN(v)+(pv!=null&&+pv!==+v?` <span class="${v>pv?'up':'dn'}">${v>pv?'▲':'▼'}</span>`:'')}).join(' · ')}</small></td>
     <td class="n"><b style="font-size:18px">${fN(total(x))}</b>${d!=null?`<br><span class="${d>=0?'up':'dn'}">${sign(d)}</span>`:''}</td>
-    <td>${st.role!=='veli'&&!x.past?`<button class="btn sm wa" data-act="exsend" data-id="${esc(x.id)}">Veliye gönder</button>`:''}${st.role==='koc'?`<button class="x" data-act="delex" data-id="${esc(x.id)}" aria-label="Denemeyi sil">×</button>`:''}</td></tr>`}).join('')}</tbody></table>`}
+    <td>${st.role!=='veli'&&!x.past?`<button class="btn sm wa" data-act="exsend" data-id="${esc(x.id)}">Veliye gönder</button>`:''}${st.role==='koc'?`<button class="x" data-act="delex" data-id="${esc(x.id)}" aria-label="Denemeyi sil">×</button>`:''}<button class="btn sm gh" data-act="exopen" data-id="${esc(x.id)}">${st.exOpen===x.id?'Kapat':'Detay'}</button></td></tr>${st.exOpen===x.id?`<tr class="exdr"><td colspan="4">${examDetail(x)}</td></tr>`:''}`}).join('')}</tbody></table>`}
 function weekendSlots(){const m=monday(TODAY),e=st.exams.filter(x=>x.d>=m&&x.d<=add(m,6)),L=EXT();
   return `<div class="kpis" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${L.map(ty=>{const x=e.filter(y=>etype(y)===ty).pop();return `<div><small>Bu haftanın ${exLbl(ty)==='Deneme'?'denemesi':exLbl(ty)+' denemesi'}</small><b>${x?fN(total(x))+' net':'Girilmedi'}</b></div>`}).join('')}</div>`}
 function vExams(){const form=st.role!=='veli',sx=st.exSend&&st.exams.find(x=>x.id===st.exSend);
@@ -751,11 +764,16 @@ const molaSent=sid=>{try{return !!localStorage.getItem(molaKey(sid))}catch{retur
 function molaTxt(x){const nm=x.name.split(' ')[0],mm=molaMin(x.id);
   return `Merhaba ${nm} 👋 Molan ${hm(mm)} oldu (saat ${clock(status(x.id).since)} itibarıyla). Biraz dinlendin, şimdi masaya dönme zamanı. Sayacını aç, kaldığın yerden devam et; bugünün hedefini birlikte tamamlayalım. 💪\n${SITE}`}
 function molaBtn(x){const sent=molaSent(x.id);return `<a class="btn sm wa${sent?' sent':''}" href="${esc(waUrl(tel(x.stel),molaTxt(x)))}" target="_blank" rel="noopener" data-mola="${esc(x.id)}">${sent?'✓ Uyarıldı':'☕ Uyar'}</a>`}
-function molaCard(){const L=st.students.filter(x=>molaMin(x.id)>=MOLA_MAX);if(!L.length)return '';
+const segOf=x=>lvlOf(x)==='yks'?'lise':'orta';
+const hasSegs=()=>new Set(st.students.map(segOf)).size>1;
+const segStu=()=>hasSegs()?st.students.filter(x=>segOf(x)===(st.seg||'lise')):st.students;
+function segTabs(){if(!hasSegs())return '';const n=k=>st.students.filter(x=>segOf(x)===k).length;
+  return `<div class="row" style="gap:8px;margin:0 0 14px">${[['lise','🎓 Lise · 9-12 & Mezun'],['orta','🏫 Ortaokul · 5-8']].map(([k,l])=>`<button class="tab" data-act="seg" data-k="${k}" aria-pressed="${(st.seg||'lise')===k}">${l} <span class="chip">${n(k)}</span></button>`).join('')}</div>`}
+function molaCard(){const L=segStu().filter(x=>molaMin(x.id)>=MOLA_MAX);if(!L.length)return '';
   return `<div class="box alr"><h3>☕ Uzun mola: ${L.length} öğrenci</h3><p class="demo">1 saati aşan molalar. Dokununca öğrencinin WhatsApp sohbeti uyarı mesajı hazır şekilde açılır; <b>Gönder</b>'e basmanız yeterli.</p>
   <div class="row" style="flex-wrap:wrap;gap:8px">${L.map(x=>`<span class="row" style="gap:6px;align-items:center"><b>${esc(x.name)}</b><small class="no">${hm(molaMin(x.id))}</small>${x.stel?molaBtn(x):'<small class="no">(öğrenci telefonu yok)</small>'}</span>`).join('')}</div></div>`}
 setInterval(()=>{if(st.role==='koc'&&st.screen==='app'&&!st.mrep)soft()},60e3);
-function alertsCard(){const L=st.students.map(x=>({x,r:riskOf(x)})).filter(y=>y.r.length);if(!st.students.some(x=>st.ov[x.id]?.daysOk))return '';
+function alertsCard(){const L=segStu().map(x=>({x,r:riskOf(x)})).filter(y=>y.r.length);if(!st.students.some(x=>st.ov[x.id]?.daysOk))return '';
   if(!L.length)return `<div class="box" style="border-color:var(--on)"><b>✅ Erken uyarı: herkes yolunda.</b> <small class="no">Çalışma düşüşü, uzun ara ya da net düşüşü olan öğrenci yok.</small></div>`;
   return `<div class="box alr"><h3>⚠️ Dikkat: ${L.length} öğrenci</h3><p class="demo">Siz fark etmeden kimse kopmasın. Öğrenciye dokunup programını açabilirsiniz.</p>
   ${L.map(({x,r})=>`<div class="alrow"><button class="link" data-act="open" data-sid="${esc(x.id)}"><b>${esc(x.name)}</b></button><ul>${r.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`}
@@ -765,7 +783,7 @@ const hatMark=id=>{try{const L=hatSent();if(!L.includes(id))L.push(id);localStor
 function hatTxt(x){const nm=x.name.split(' ')[0],started=(st.days[x.id+'|'+TODAY]?.sessions||[]).length>0;
   if(lateNow())return `Merhaba ${nm} 👋 Bugünün gün sonu raporunu alamadım. ${started?'Bugün çalıştığını görüyorum, emeğin kayıt dışı kalmasın;':'Bugün sayacını da hiç açmamışsın;'} raporunu şimdi gönder, yarın programına birlikte bakalım. Unutma, her gün küçük bir adım büyük farkı getiriyor. 💪\\n${SITE}`;
   return `Merhaba ${nm} 👋 Bugünkü gün sonu raporunu henüz göremedim. ${repLeft()>0?"Sayacını kapatıp raporunu en geç 23:30'a kadar gönder lütfen. ⏰📚":"Saat 23:30'u geçti; hemen gönder, yarın konuşalım. 📚"}\\n${SITE}`}
-function reminders(){const h=new Date().getHours();if(h<21)return '';const miss=st.students.filter(x=>!st.ov[x.id]?.rep);if(!miss.length)return `<div class="box" style="border-color:var(--on)"><b>👏 Bugün herkes gün sonu raporunu gönderdi.</b></div>`;
+function reminders(){const h=new Date().getHours();if(h<21)return '';const miss=segStu().filter(x=>!st.ov[x.id]?.rep);if(!miss.length)return `<div class="box" style="border-color:var(--on)"><b>👏 Bugün herkes gün sonu raporunu gönderdi.</b></div>`;
   return `<div class="box"><h3>${repLeft()>0?'Henüz rapor göndermeyenler':'Rapor göndermeyenler · süre doldu'} (${miss.length})</h3><p class="demo">Son gönderim saati <b>23:30</b>${repLeft()>0?` · ${Math.ceil(repLeft()/6e4)} dk kaldı`:''}. Tek dokunuşla WhatsApp'tan hatırlatın.</p><div class="row">${miss.map(x=>{const nm=x.name.split(' ')[0],started=(st.days[x.id+'|'+TODAY]?.sessions||[]).length>0;
    const txt=hatTxt(x),done=hatSent().includes(x.id);
    return `<a class="btn sm wa${done?' sent':''}" href="${esc(waUrl(tel(x.stel),txt))}" target="_blank" rel="noopener" data-hat="${esc(x.id)}">${done?'✓ ':''}${esc(nm)}${started?'':' · bugün hiç başlamadı'}</a>`}).join('')}</div>
@@ -1015,7 +1033,7 @@ ${isM()?`Bu öğrenci Türkiye Yüzyılı Maarif Modeli kuşağında ve ${mYear(
 ${note?'Öğrencinin notu: '+note:''}
 
 Sana bu öğrencinin bir deneme sınavının sonuç belgesini (ekran görüntüsü veya PDF) veriyorum. Görevin:
-1) Belgeden sınav türünü (${EXT().join('/')}), yayın/deneme adını ve her ders için doğru, yanlış ve boş sayılarını oku. Okuyamadığın değeri uydurma, 0 yaz ve "okunamadi" listesine ekle.
+1) Belgeden sınav türünü (${EXT().join('/')}), yayın/deneme adını, denemenin YAPILDIĞI TARİHİ (belgede yazıyorsa YYYY-AA-GG; bugünün tarihi ${TODAY}, yıl yazmıyorsa en yakın geçmiş tarihi seç; yazmıyorsa boş bırak) ve her ders için doğru, yanlış ve boş sayılarını oku. Belgede konu analizi / kazanım tablosu varsa her konuyu ders, konu, doğru, yanlış, boş olarak "konular" listesine aynen yaz; yoksa "konular" boş kalsın. Okuyamadığın değeri uydurma, 0 yaz ve "okunamadi" listesine ekle.
 2) Belgede konu bazlı analiz/kazanım tablosu varsa onu kullanarak hangi KONULARDA kayıp olduğunu çıkar. Yoksa ders netlerinden ve önceki denemelerden mantıklı çıkarım yap, bunu belirt.
 3) En fazla 6 öncelikli konu seç: en çok net kazandıracak olanlar önce. Konu adlarını mümkünse aşağıdaki listeden aynen kullan. Her biri için kısa neden ve somut ne yapmalı (kaç soru, hangi tür çalışma, kaç gün) yaz.
 4) Bitirdiği konularda yanlış varsa bunu "tekrar lazım" diye özellikle vurgula.
@@ -1027,7 +1045,7 @@ Konu listesi:
 ${tl}
 
 SADECE şu JSON'u döndür:
-{"sinav":{"tur":"${PE()}","yayin":"","dersler":[{"ders":"Türkçe","dogru":0,"yanlis":0,"bos":0}]},"okunamadi":[],"ozet":"","guclu":[""],"oncelikler":[{"ders":"","konu":"","neden":"","ne_yapmali":""}],"plan":[""],"abi_notu":""}`;
+{"sinav":{"tur":"${PE()}","yayin":"","tarih":"","dersler":[{"ders":"Türkçe","dogru":0,"yanlis":0,"bos":0}],"konular":[{"ders":"","konu":"","dogru":0,"yanlis":0,"bos":0}]},"okunamadi":[],"ozet":"","guclu":[""],"oncelikler":[{"ders":"","konu":"","neden":"","ne_yapmali":""}],"plan":[""],"abi_notu":""}`;
   const res=await aiGen([prompt,...parts]);
   const j=JSON.parse(res.response.text().replace(/^```(json)?|```$/g,'').trim());
   const doc={d:TODAY,at:Date.now(),by:st.role,note:note||'',files:files.length,sinav:j.sinav||{},okunamadi:j.okunamadi||[],ozet:String(j.ozet||''),guclu:(j.guclu||[]).map(String).slice(0,4),
@@ -1129,7 +1147,7 @@ function vParent(){const s=sum(st.day),i=dayInfo(st.sid,st.day),p=s.n?Math.round
   </section><aside><div class="card"><h2>Haftalık karne</h2><pre class="msg" style="max-height:none">${esc(karneText(stuName(),m).replace(/\*/g,'').replace(/\n\nDetaylar:.*$/,''))}</pre></div><div class="card"><h2>Haftalık çalışma</h2>${bars()}</div></aside></div></main>`}
 
 function vToday(){if(!st.students.length)return `<main class="band"><div class="wrap card"><h2>Hoş geldiniz</h2><p>Henüz öğrenci yok. <b>Öğrenciler</b> sekmesinden ilk öğrencinizi ve velisini ekleyin.</p></div></main>`;
-  const rows=st.students.map(x=>{const o=st.ov[x.id]||{tasks:[],exams:[],reports:{}},d=o.tasks.filter(t=>t.done).length,i=dayInfo(x.id,TODAY),s=status(x.id),xl=lvlOf(x),e=examsOf(o.exams,xl==='yks'?'TYT':'LGS').pop();
+  const rows=segStu().map(x=>{const o=st.ov[x.id]||{tasks:[],exams:[],reports:{}},d=o.tasks.filter(t=>t.done).length,i=dayInfo(x.id,TODAY),s=status(x.id),xl=lvlOf(x),e=examsOf(o.exams,xl==='yks'?'TYT':'LGS').pop();
     return `<tr><td><b>${esc(x.name)}</b><br><small class="no">${esc(x.cls)}${lvlOf(x)==='yks'?'':' · '+(lvlOf(x)==='lgs'?'LGS':'Ortaokul')}</small>${parentAway(x)}</td>
     <td><span class="dot ${s.c}"></span>${esc(s.t)}${s.since&&s.c!=='yok'?`<br><small class="no"><span data-live="since" data-ts="${s.since}">${hm((Date.now()-s.since)/60000)}</span></small>`:''}</td>
     <td>${startCell(x)}</td><td class="n">${d}/${o.tasks.length}</td><td class="n" data-live="total" data-key="${esc(x.id)}">${hm(i.min)}</td>
@@ -1137,7 +1155,7 @@ function vToday(){if(!st.students.length)return `<main class="band"><div class="
     <td class="n">${e?fN(total(e))+(xl==='yks'?'':` <small class="no">${xl==='lgs'?'LGS':'dnm'}</small>`):'—'}</td>
     <td><div class="row"><button class="btn sm" data-act="open" data-sid="${esc(x.id)}">Programı aç</button>${o.rep?`<button class="btn sm wa" data-act="ovsend" data-sid="${esc(x.id)}">Raporu ilet</button>`:''}</div></td></tr>`}).join('');
   const ox=st.ovSend&&st.students.find(s=>s.id===st.ovSend),oo=ox&&st.ov[ox.id];
-  return `<main class="band"><div class="wrap card"><div class="row sp"><h2>Bugün · ${esc(nice(TODAY))}</h2>${countdown(false)}</div>${molaCard()}${alertsCard()}${reminders()}
+  return `<main class="band"><div class="wrap card"><div class="row sp"><h2>Bugün · ${esc(nice(TODAY))}</h2>${countdown(false)}</div>${segTabs()}${molaCard()}${alertsCard()}${reminders()}
   ${ox&&oo?.rep?sendBox(reportText(ox.name,TODAY,oo.tasks,dayInfo(ox.id,TODAY),oo.rep,streak(oo.reports),lessonsOn(ox,TODAY)),ox,'rep|'+TODAY+'|'+ox.id,ox.name+' – raporu veliye ilet'):''}
   <table class="stack"><thead><tr><th>Öğrenci</th><th>Şu an</th><th>Başladı</th><th class="n">Görev</th><th class="n">Süre</th><th>Gün sonu raporu</th><th class="n">Son deneme</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></main>`}
 
@@ -1331,7 +1349,7 @@ document.addEventListener('click',async e=>{
     st.pxBusy=false;st.pOpen=true;render()}
   else if(a==='pxclear'){st.pxFound=null;st.pxFiles=[];render()}
   else if(a==='pxsave'){const L=(st.pxFound||[]).filter(x=>x.sel);if(!L.length)return toast('Eklenecek deneme seçin');if(L.some(x=>!x.d))return toast('Seçili denemelerin hepsine tarih yazın');
-    run(async()=>{const bt=writeBatch(db);L.forEach(x=>bt.set(doc(scol(st.sid,'exams')),{d:x.d,type:x.type,alan:x.alan,name:x.name,res:x.res,nets:x.nets,total:x.total,past:true,src:'belge',by:st.role,at:serverTimestamp()}));await bt.commit();st.pxFound=null;st.pOpen=true;render()},L.length+' geçmiş deneme eklendi ✓')}
+    run(async()=>{const bt=writeBatch(db);L.forEach(x=>bt.set(doc(scol(st.sid,'exams')),{d:x.d,type:x.type,alan:x.alan,name:x.name,res:x.res,nets:x.nets,total:x.total,...(x.konular?.length?{konular:x.konular}:{}),past:true,src:'belge',by:st.role,at:serverTimestamp()}));await bt.commit();st.pxFound=null;st.pOpen=true;render()},L.length+' geçmiş deneme eklendi ✓')}
   else if(a==='tm'){run(()=>timer(b.dataset.k),b.dataset.k==='start'?'İyi çalışmalar!':b.dataset.k==='pause'?'Mola başladı':'Bugünlük bitti, raporunu yazmayı unutma')}
   else if(a==='tog'){const t=findT(b.dataset.id);if(t)run(()=>updateDoc(tref(t.id),{done:!t.done}))}
   else if(a==='del'){run(()=>deleteDoc(tref(b.dataset.id)))}
@@ -1353,7 +1371,9 @@ document.addEventListener('click',async e=>{
   else if(a==='wf'){st.wf=b.dataset.k;render()}
   else if(a==='zoom'){const w=st.wrongs.find(x=>x.id===b.dataset.id);st.zoom=w?.img;render()}
   else if(a==='unzoom'){st.zoom=null;render()}
-  else if(a==='hatnext'){const x=st.students.find(y=>!st.ov[y.id]?.rep&&!hatSent().includes(y.id));if(!x)return toast('Herkese gönderildi 👍');hatMark(x.id);window.open(waUrl(tel(x.stel),hatTxt(x)),'_blank');render()}
+  else if(a==='seg'){st.seg=b.dataset.k;try{localStorage.setItem('seg',st.seg)}catch{}render()}
+  else if(a==='exopen'){if(e.target.closest('[data-act=exsend],[data-act=delex]'))return;st.exOpen=st.exOpen===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='hatnext'){const x=segStu().find(y=>!st.ov[y.id]?.rep&&!hatSent().includes(y.id));if(!x)return toast('Herkese gönderildi 👍');hatMark(x.id);window.open(waUrl(tel(x.stel),hatTxt(x)),'_blank');render()}
   else if(a==='srok'){const w=st.wrongs.find(x=>x.id===b.dataset.id);if(!w)return;const rev=(w.rev||0)+1,done=rev>=4;
     run(()=>updateDoc(sref(st.sid,'wrongs',w.id),done?{rev,due:'',solved:true}:{rev,due:add(TODAY,SR[rev])}),done?'Bu soruyu 4 kez doğru çözdün, kapandı 🏆':`Süper! ${SR[rev]} gün sonra tekrar karşına çıkacak`)}
   else if(a==='srno'){const w=st.wrongs.find(x=>x.id===b.dataset.id);if(!w)return;run(()=>updateDoc(sref(st.sid,'wrongs',w.id),{rev:0,due:add(TODAY,1)}),'Sorun değil, yarın tekrar bakarız 💪')}
@@ -1373,7 +1393,8 @@ document.addEventListener('click',async e=>{
   else if(a==='anfill'){const an=st.analyses.find(x=>x.id===b.dataset.id);if(!an)return;const tu=String(an.sinav?.tur||'').toUpperCase(),ty=!isY()?'LGS':tu.includes('AYT')?'AYT':'TYT',rows={};
     const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'');const list=rowsOf(ty,alanOf());
     (an.sinav?.dersler||[]).forEach(x=>{const m=list.find(([k])=>norm(k)===norm(x.ders))||list.find(([k])=>norm(x.ders).includes(norm(k))||norm(k).includes(norm(x.ders)));if(m)rows[m[0]]=[+x.dogru||0,+x.yanlis||0]});
-    st.exType=ty;st.exAlan=alanOf();st.prefill={k:Date.now(),name:an.sinav?.yayin||'',rows};render();document.getElementById('exformcard')?.scrollIntoView({behavior:'smooth'});toast('Netler forma aktarıldı, kontrol edip kaydedin')}
+    const td=String(an.sinav?.tarih||''),dok=/^\d{4}-\d{2}-\d{2}$/.test(td)&&td<=TODAY;
+    st.exType=ty;st.exAlan=alanOf();st.prefill={k:Date.now(),name:an.sinav?.yayin||'',rows,d:dok?td:'',konular:cleanKonu(an.sinav?.konular),aid:an.id};if(!dok)toast('Deneme tarihi belgede bulunamadı; tarihi elle seçin');render();document.getElementById('exformcard')?.scrollIntoView({behavior:'smooth'});toast('Netler forma aktarıldı, kontrol edip kaydedin')}
   else if(a==='anplan'){const an=st.analyses.find(x=>x.id===b.dataset.id);if(!an)return;const start=add(TODAY,1);
     run(async()=>{const bt=writeBatch(db);an.oncelikler.forEach((o,i)=>bt.set(doc(scol(st.sid,'tasks')),{d:add(start,i),sub:SUBS().includes(o.ders)?o.ders:'Diğer',topic:(o.konu+(o.ne?' – '+o.ne:'')).slice(0,140),o:Date.now()+i,done:false}));await bt.commit()},an.oncelikler.length+' görev yarından itibaren programa eklendi')}
   else if(a==='backup'||a==='backupimg'){backup(a==='backupimg')}
@@ -1431,7 +1452,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
   else if(id==='exam'){const ty=EXT().includes(f.get('type'))?f.get('type'):PE(),al=ty==='AYT'?(f.get('alan')||alanOf()):null,rows=rowsOf(ty,al),res={},nets={};let tot=0;
     rows.forEach(([k],i)=>{const d=+f.get('d_'+i)||0,y=+f.get('y_'+i)||0,n=Math.round((d-y/wDiv(ty))*100)/100;res[k]=[d,y];nets[k]=n;tot+=n});
     if(!rows.some((_,i)=>+f.get('d_'+i)||+f.get('y_'+i)))return toast('En az bir dersin doğru/yanlış sayısını girin');
-    run(async()=>{const r=await addDoc(scol(st.sid,'exams'),{d:f.get('d')||TODAY,type:ty,alan:al,name:String(f.get('name')||'').trim(),res,nets,total:Math.round(tot*100)/100,by:st.role,at:serverTimestamp()});clear();st.prefill=null;st.exSend=r.id;render();scrollTo(0,0)},'Deneme kaydedildi. Veliye gönderebilirsin 👆')}
+    run(async()=>{const r=await addDoc(scol(st.sid,'exams'),{d:f.get('d')||TODAY,type:ty,alan:al,name:String(f.get('name')||'').trim(),res,nets,total:Math.round(tot*100)/100,...(st.prefill?.konular?.length?{konular:st.prefill.konular}:{}),...(st.prefill?.aid?{aid:st.prefill.aid}:{}),by:st.role,at:serverTimestamp()});clear();st.prefill=null;st.exSend=r.id;render();scrollTo(0,0)},'Deneme kaydedildi. Veliye gönderebilirsin 👆')}
   else if(id==='prof'){const d={};['alan','uni1','uni2','uni3','okul','neden'].forEach(k=>{if(f.has(k))d[k]=String(f.get(k)||'').trim()});['hedefSira','hedefTyt','hedefAyt','hedefLgs','hedefPuan','hedefYuzde'].forEach(k=>{if(f.has(k))d[k]=+String(f.get(k)).replace(',','.')||0});
     run(()=>setDoc(sref(st.sid,'meta','profile'),d,{merge:true}),'Profil kaydedildi')}
   else if(id==='wrong'){if(!st.wimg&&!String(f.get('note')||'').trim())return toast('Sorunun fotoğrafını ekleyin');const img=st.wimg||'';
