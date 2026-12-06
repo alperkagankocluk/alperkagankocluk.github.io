@@ -411,8 +411,8 @@ function subWeek(){
   const sid=st.sid;
   if(!st.sdoc||st.sdoc._id!==sid){st.reports={};st.exams=[];st.sdoc=null;st.meta={};st.topics={};st.wrongs=[];st.books=[];st.analyses=[];st.msgs=[];st.prefill=null;st.anSend=null;st.bookSend=null;st.msgSend=null}
   unsWeek.push(onSnapshot(query(scol(sid,'tasks'),where('d','>=',m),where('d','<=',add(m,6))),s=>{st.tasks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));soft()},fail));
-  unsWeek.push(onSnapshot(scol(sid,'days'),s=>{s.forEach(d=>st.days[sid+'|'+d.id]=d.data());soft()},fail));
-  unsWeek.push(onSnapshot(sref(sid,'days',TODAY),s=>{if(s.exists())st.days[sid+'|'+TODAY]=s.data();soft()},fail));
+  unsWeek.push(onSnapshot(scol(sid,'days'),s=>{s.forEach(d=>st.days[sid+'|'+d.id]=d.data());soft();if(st.role==='ogrenci')setTimeout(carryOver,0)},fail));
+  {const td=TODAY;unsWeek.push(onSnapshot(sref(sid,'days',td),s=>{if(s.exists())st.days[sid+'|'+td]=s.data();soft()},fail))}
   unsWeek.push(onSnapshot(scol(sid,'reports'),s=>{st.reports={};s.forEach(d=>st.reports[d.id]=d.data());soft()},fail));
   unsWeek.push(onSnapshot(scol(sid,'exams'),s=>{st.exams=s.docs.map(d=>({id:d.id,...d.data()}));soft()},fail));
   unsWeek.push(onSnapshot(sref(sid),s=>{st.sdoc=s.exists()?{_id:sid,...s.data()}:null;soft()},fail));
@@ -426,10 +426,10 @@ function subWeek(){
 function subOverview(){
   const ids=st.students.map(s=>s.id);
   for(const id of Object.keys(unsOv))if(!ids.includes(id)){unsOv[id].forEach(u=>u());delete unsOv[id];delete st.ov[id]}
-  for(const id of ids){if(unsOv[id])continue;const o=st.ov[id]={tasks:[],rep:null,exams:[],reports:{}};
-    unsOv[id]=[onSnapshot(query(scol(id,'tasks'),where('d','==',TODAY)),s=>{o.tasks=s.docs.map(d=>d.data()).sort((a,b)=>(a.o||0)-(b.o||0));soft()}),
-      onSnapshot(scol(id,'reports'),s=>{const r={};s.forEach(d=>r[d.id]=d.data());o.reports=r;o.rep=r[TODAY]||null;soft()}),
-      onSnapshot(sref(id,'days',TODAY),s=>{if(s.exists()){st.days[id+'|'+TODAY]=s.data();watchStart(id,s.data())}soft()}),
+  for(const id of ids){if(unsOv[id])continue;const o=st.ov[id]={tasks:[],rep:null,exams:[],reports:{}},td=TODAY;
+    unsOv[id]=[onSnapshot(query(scol(id,'tasks'),where('d','==',td)),s=>{o.tasks=s.docs.map(d=>d.data()).sort((a,b)=>(a.o||0)-(b.o||0));soft()}),
+      onSnapshot(scol(id,'reports'),s=>{const r={};s.forEach(d=>r[d.id]=d.data());o.reports=r;o.rep=r[td]||null;soft()}),
+      onSnapshot(sref(id,'days',td),s=>{if(s.exists()){st.days[id+'|'+td]=s.data();watchStart(id,s.data())}soft()}),
       onSnapshot(scol(id,'books'),s=>{o.books=s.docs.map(d=>d.data());soft()}),
       onSnapshot(query(scol(id,'analyses'),orderBy('at','desc'),limit(3)),s=>{o.an=s.docs.map(d=>d.data());soft()}),
       onSnapshot(scol(id,'exams'),s=>{o.exams=s.docs.map(d=>d.data());soft()}),
@@ -461,9 +461,11 @@ A.onAuthStateChanged(auth,async u=>{
 
 /* ---------------- hesaplar ---------------- */
 const CAP=4*3600e3;
-const dayMs=(dd,now=Date.now())=>(dd?.sessions||[]).reduce((a,x)=>a+Math.min(CAP,Math.max(0,(x.e||now)-x.s)),0);
+/* Bir gün kaydında sadece o gün başlayan oturumlar sayılır (gece açık kalan sayfanın dünkü oturumları taşıması engellenir) */
+const sesOf=dd=>{const L=dd?.sessions||[];if(!dd?.d)return L;const a=parse(dd.d).getTime(),b=a+864e5;return L.filter(x=>x.s>=a&&x.s<b)};
+const dayMs=(dd,now=Date.now())=>sesOf(dd).reduce((a,x)=>a+Math.min(CAP,Math.max(0,(x.e||now)-x.s)),0);
 const dayInfo=(sid,k)=>{const dd=st.days[sid+'|'+k],t=Math.round(dayMs(dd)/60000),m=+dd?.manualMin||0;return{timer:t,manual:m,min:t||m,dd}};
-const status=(sid)=>{const dd=st.days[sid+'|'+TODAY];if(!dd)return{c:'yok',t:'Bugün henüz başlamadı'};
+const status=(sid)=>{const dd=st.days[sid+'|'+TODAY];if(!dd||(dd.since&&dd.since<parse(TODAY).getTime()&&!sesOf({...dd,d:TODAY}).length))return{c:'yok',t:'Bugün henüz başlamadı'};
   if(dd.state==='calisiyor')return{c:'on',t:'Şu an çalışıyor',since:dd.since};if(dd.state==='mola')return{c:'mola',t:'Mola veriyor',since:dd.since};
   if(dd.state==='bitti')return{c:'yok',t:'Bugünkü çalışmasını bitirdi'};return{c:'yok',t:'Çalışmıyor'}};
 const dayT=k=>st.tasks.filter(t=>t.d===k);
@@ -525,7 +527,7 @@ function taskList(mode){const t=dayT(st.day),ls=lessonsOn(st.sdoc,st.day);
     <div><span class="sub">${esc(x.sub)}</span><span class="tt">${esc(x.topic)}</span></div>
     ${mode==='koc'?`<button class="x" data-act="del" data-id="${esc(x.id)}" aria-label="Görevi sil">×</button>`:`<span class="mins">${x.done?'tamam':''}</span>`}</li>`).join('')}</ul>`}
 /* ---------------- odak modu: tam ekran sadece süre ---------------- */
-function studyMs(sid){const dd=st.days[sid+'|'+TODAY]||{},n=Date.now();let t=0,cur=0;(dd.sessions||[]).forEach(x=>{const e=x.e||n,d=Math.max(0,Math.min(e-x.s,4*3600e3));t+=d;if(!x.e)cur=d});return{t,cur}}
+function studyMs(sid){const dd=st.days[sid+'|'+TODAY]||{},n=Date.now();let t=0,cur=0;sesOf(dd).forEach(x=>{const e=x.e||n,d=Math.max(0,Math.min(e-x.s,4*3600e3));t+=d;if(!x.e)cur=d});return{t,cur}}
 const hms=ms=>{const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
 const FOCUS_TXT=['Telefon bir kenarda, sadece sen ve kitabın.','Her dakika hedefine bir adım.','Şu an çalışıyorsun, gerisi bekleyebilir.','Odak bir kas; çalıştırdıkça güçlenir.','Bugün attığın her adım sınav günü seninle olacak.'];
 let wake=null,fTimer=null;
@@ -1125,7 +1127,7 @@ function reportCard(mode){const r=st.reports[st.day],i=dayInfo(st.sid,st.day);
   const txt=r?reportText(stuName(),st.day,dayT(st.day),i,r,streak(st.reports),lessonsOn(st.sdoc,st.day)):'';
   if(mode==='veli')return r?.note?`<div class="card"><h3>Öğrencinin gün sonu notu</h3><p>${esc(r.note)}</p></div>`:'';
   return `<div class="card"><h3>Gün sonu raporu</h3>
-  ${mode==='ogrenci'?`${!r&&st.day===TODAY?repBanner():`<p class="demo">⏰ Son gönderim saati: <b>23:30</b></p>`}<p class="demo">Sayaç kullanmadıysan bugün toplam kaç saat çalıştığını yaz. Notunda zorlandığın konuları, eksik kalan görevin nedenini anlat.</p>
+  ${mode==='ogrenci'?`${nightBox()}${!r&&st.day===TODAY?repBanner():`<p class="demo">⏰ Son gönderim saati: <b>23:30</b></p>`}<p class="demo">Sayaç kullanmadıysan bugün toplam kaç saat çalıştığını yaz. Notunda zorlandığın konuları, eksik kalan görevin nedenini anlat.</p>
   <form class="form" data-f="report" data-key="rep${esc(st.sid)}${st.day}"><label>Bugün çalıştığım süre (saat)<input type="number" name="h" step="0.25" min="0" max="18" value="${i.manual?esc(i.manual/60):''}" placeholder="${i.timer?'sayaç: '+(i.timer/60).toFixed(1):'örn. 4.5'}"></label>
   <label class="wide">Notum<textarea name="note" placeholder="Bugün nasıl geçti?">${esc(r?.note||'')}</textarea></label>
   <button class="btn pri wide">${r?'Raporu güncelle':'Günü bitir, raporu kaydet'}</button></form>`:''}
@@ -1283,8 +1285,24 @@ function applyTheme(){const t=curTheme();document.documentElement.style.colorSch
 applyTheme();
 const themeHint=()=>{try{return !localStorage.getItem('temaIpucu')}catch{return false}};
 const themeBtn=fixed=>`<span class="thw${fixed?' fx':''}"><button class="thm" data-act="theme" aria-label="${isDark()?'Gündüz moduna geç':'Gece moduna geç'}" title="${isDark()?'Gündüz modu':'Gece modu'}">${isDark()?'☀️':'🌙'}</button>${themeHint()?`<span class="thtip">${isDark()?'Gündüz modu için dokun':'Gece modu için dokun'}</span>`:''}</span>`;
+/* Gece yarısını aşan çalışma: dünkü açık oturum 00:00'da kapanır, bugüne 00:00'dan devam eden yeni oturum açılır.
+   4 saatten uzun açık kalmışsa unutulmuş sayılır ve dünkü oturum kapatılır. */
+async function carryOver(){if(st.role!=='ogrenci'||!st.sid)return;const sid=st.sid,td=TODAY;if(st.carried===sid+td)return;st.carried=sid+td;
+  const y=add(td,-1),yd=st.days[sid+'|'+y];if(!yd)return;const L=(yd.sessions||[]).map(x=>({...x})),op=L.find(x=>!x.e);if(!op)return;
+  const mid=parse(td).getTime(),now=Date.now(),tdd=st.days[sid+'|'+td];
+  try{if(now-op.s<=CAP&&yd.state==='calisiyor'&&!sesOf({...(tdd||{}),d:td}).length){op.e=mid;
+      const yData={sessions:L,state:'bitti',since:mid},tData={d:td,sessions:[{s:mid,e:null}],state:'calisiyor',since:op.s,gece:true};
+      st.days[sid+'|'+y]={...yd,...yData};st.days[sid+'|'+td]={...(tdd||{}),...tData};render();
+      const bt=writeBatch(db);bt.set(sref(sid,'days',y),yData,{merge:true});bt.set(sref(sid,'days',td),tData,{merge:true});await bt.commit()}
+    else{op.e=Math.min(op.s+CAP,mid);const yData={sessions:L,state:'bitti',since:op.e};st.days[sid+'|'+y]={...yd,...yData};render();await setDoc(sref(sid,'days',y),yData,{merge:true})}}
+  catch(e){console.error(e)}}
+function nightBox(){const h=new Date().getHours();if(h>=5||st.day!==TODAY)return '';const y=add(TODAY,-1);if(st.reports[y]||!dayInfo(st.sid,y).min)return '';
+  return `<div class="box" style="border-color:var(--red)"><b>🌙 Dünün (${nice(y)}) gün sonu raporu henüz gönderilmedi.</b><p class="demo">Gece yarısını geçtin; dünkü çalışman dünün raporuna yazılır.</p><button class="btn sm pri" data-act="day" data-k="${y}">Dünün raporuna git</button></div>`}
+function dayRoll(){if(st.role==='koc'){Object.values(unsOv).flat().forEach(u=>u());unsOv={};subOverview()}if(st.sid){wkKey='';subWeek()}render()}
+setInterval(()=>{if(key(new Date())!==TODAY)render()},30e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==TODAY)render()});
 function render(){pend=false;
-  const nt=key(new Date());if(nt!==TODAY){TODAY=nt}
+  const nt=key(new Date());if(nt!==TODAY){const old=TODAY;TODAY=nt;if(st.day===old)st.day=nt;if(st.screen==='app')setTimeout(dayRoll,0)}
   const snap=snapForms();let h='';
   if(st.screen==='loading')h='<p class="band">Yükleniyor…</p>';
   else if(st.screen==='login')h=vLogin();else if(st.screen==='setup')h=vSetup();
@@ -1315,7 +1333,7 @@ async function makeAccount(u,p,exceptSid){const name=uname(u);if(name.length<3)t
   for(let n=1;n<=20;n++){try{const em=mail(name,n),c=await A.createUserWithEmailAndPassword(sec,em,p);await A.signOut(sec);return{uid:c.user.uid,username:name,email:em}}
     catch(x){if(x?.code!=='auth/email-already-in-use')throw x}}
   throw{code:'x',message:'Bu kullanıcı adı çok kez kullanılmış, başka bir ad seçin.'}}
-async function timer(act){const k=TODAY,dd=st.days[st.sid+'|'+k]||{},ses=(dd.sessions||[]).map(x=>({...x})),now=Date.now();
+async function timer(act){const nt=key(new Date());if(nt!==TODAY)TODAY=nt;const k=TODAY,dd=st.days[st.sid+'|'+k]||{},ses=sesOf({...dd,d:k}).map(x=>({...x})),now=Date.now();
   const close=()=>{const l=ses[ses.length-1];if(l&&!l.e)l.e=now};let state;
   if(act==='start'){close();ses.push({s:now,e:null});state='calisiyor'}else if(act==='pause'){close();state='mola'}else{close();state='bitti'}
   const data={d:k,sessions:ses,state,since:now};st.days[st.sid+'|'+k]={...dd,...data};render();
