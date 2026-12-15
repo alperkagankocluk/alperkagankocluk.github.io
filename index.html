@@ -136,6 +136,7 @@ details.subj[open]>summary{border-bottom:1.5px solid var(--line)}
 .cd .cdt{opacity:.75;font-size:14px;margin:0}.cdn{display:flex;gap:18px;margin-top:4px}.cdn div{display:grid}.cdn b{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(36px,6vw,56px);line-height:1}.cdn span{font-size:13px;opacity:.75}
 .cdr p{margin:2px 0;font-size:15px}.cd.mini{display:inline-flex;gap:8px;align-items:baseline;padding:8px 16px;border-radius:999px;margin:0}.cd.mini b{font-family:Archivo,sans-serif;font-size:26px}
 .intro.ask{z-index:120}
+.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.sci{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px}.scimg{all:unset;cursor:zoom-in;display:block}.scimg img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block}
 .hero{padding:0;overflow:hidden}.hhead{display:flex;gap:16px;align-items:center;padding:20px;background:linear-gradient(135deg,#cf2139,#7a1222);color:#fff;position:relative}
 .ring{width:110px;height:110px;flex:none}.rbg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:10}.rfg{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
 .hnum{position:absolute;left:20px;width:110px;text-align:center;line-height:1}.hnum b{display:block;font-family:Archivo,system-ui,sans-serif;font-size:30px;font-weight:800}.hnum small{opacity:.8;font-size:12px}
@@ -405,7 +406,7 @@ const msg=e=>ERR[e?.code]||('Bir hata oluştu: '+(e?.message||e));
 const root=$('root');
 const app=initializeApp(CONFIG.firebase);
 if(CONFIG.ai.recaptchaKey){try{const AC=await import(CDN("app-check"));const P=CONFIG.ai.recaptchaType==='enterprise'?AC.ReCaptchaEnterpriseProvider:AC.ReCaptchaV3Provider;AC.initializeAppCheck(app,{provider:new P(CONFIG.ai.recaptchaKey),isTokenAutoRefreshEnabled:true})}catch(e){console.error('App Check',e)}}
-const auth=A.getAuth(app),db=F.getFirestore(app);
+const auth=A.getAuth(app),db=(()=>{try{return F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){return F.getFirestore(app)}})();
 /* Oturum cihazda kalıcı: ana ekrandan açan bir kez girer, çıkış yapmadıkça şifre sorulmaz */
 await A.setPersistence(auth,A.indexedDBLocalPersistence).catch(()=>A.setPersistence(auth,A.browserLocalPersistence)).catch(()=>{});
 const sec=A.getAuth(initializeApp(CONFIG.firebase,'hesap-olusturucu'));
@@ -423,7 +424,7 @@ function subWeek(){
   if(!st.sid)return;const m=monday(st.day),k=st.sid+m;if(k===wkKey)return;
   unsWeek.forEach(u=>u());unsWeek=[];wkKey=k;st.tasks=[];
   const sid=st.sid;
-  if(!st.sdoc||st.sdoc._id!==sid){st.reports={};st.exams=[];st.sdoc=null;st.meta={};st.topics={};st.wrongs=[];st.books=[];st.analyses=[];st.msgs=[];st.prefill=null;st.anSend=null;st.bookSend=null;st.msgSend=null}
+  if(!st.sdoc||st.sdoc._id!==sid){st.reports={};st.exams=[];st.sdoc=null;st.meta={};st.topics={};st.wrongs=[];st.scheds=[];st.books=[];st.analyses=[];st.msgs=[];st.prefill=null;st.anSend=null;st.bookSend=null;st.msgSend=null}
   unsWeek.push(onSnapshot(query(scol(sid,'tasks'),where('d','>=',m),where('d','<=',add(m,6))),s=>{st.tasks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));soft()},fail));
   unsWeek.push(onSnapshot(scol(sid,'days'),s=>{s.forEach(d=>st.days[sid+'|'+d.id]=d.data());soft();if(st.role==='ogrenci')setTimeout(carryOver,0)},fail));
   {const td=TODAY;unsWeek.push(onSnapshot(sref(sid,'days',td),s=>{if(s.exists())st.days[sid+'|'+td]=s.data();soft()},fail))}
@@ -431,6 +432,7 @@ function subWeek(){
   unsWeek.push(onSnapshot(scol(sid,'exams'),s=>{st.exams=s.docs.map(d=>({id:d.id,...d.data()}));soft()},fail));
   unsWeek.push(onSnapshot(sref(sid),s=>{st.sdoc=s.exists()?{_id:sid,...s.data()}:null;soft()},fail));
   unsWeek.push(onSnapshot(sref(sid,'meta','profile'),s=>{st.meta=s.exists()?s.data():{};soft()},fail));
+  unsWeek.push(onSnapshot(scol(sid,'scheds'),s=>{st.scheds=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));soft()},()=>{st.scheds=[]}));
   unsWeek.push(onSnapshot(scol(sid,'books'),s=>{st.books=s.docs.map(d=>({id:d.id,...d.data()}));soft()},fail));
   unsWeek.push(onSnapshot(query(scol(sid,'analyses'),orderBy('at','desc'),limit(20)),s=>{st.analyses=s.docs.map(d=>({id:d.id,...d.data()}));soft()},fail));
   unsWeek.push(onSnapshot(query(scol(sid,'msgs'),orderBy('at','desc'),limit(50)),s=>{st.msgs=s.docs.map(d=>({id:d.id,...d.data()}));soft()},fail));
@@ -585,6 +587,8 @@ function liveCard(sid,mode,name){const s=status(sid),i=dayInfo(sid,TODAY);
   <h2><span class="dot ${s.c}"></span>${esc(s.t)}${s.since&&s.c!=='yok'?` <small class="no">· ${clock(s.since)} itibarıyla (<span data-live="since" data-ts="${s.since}">${hm((Date.now()-s.since)/60000)}</span>)</small>`:''}</h2></div>
   <div style="text-align:right"><p class="demo">Bugün toplam${firstStart(sid,TODAY)?` · başlangıç ${clock(firstStart(sid,TODAY))}`:''}</p><span class="tbig" data-live="total" data-key="${esc(sid)}">${hm(i.min)}</span></div></div>
   ${btns?`<div class="row" style="margin-top:12px">${btns}</div>`:''}
+  ${mode==='ogrenci'&&st.tmPend&&Date.now()-st.tmPend>3000?'<p class="demo" style="margin-top:10px">⏳ İnternet bekleniyor. Sayaç kaydın bu cihazda saklandı; bağlantı gelince kendiliğinden gönderilecek. Sayfayı kapatsan da kaybolmaz.</p>':''}
+  ${mode==='ogrenci'&&st.tmErr?`<p class="err">⚠️ ${esc(st.tmErr)}</p>`:''}
   ${mode==='ogrenci'&&s.c==='on'&&Date.now()-s.since>3*3600e3?'<p class="err">3 saattir mola vermedin. Gerçekten çalışıyorsan kısa bir mola iyi gelir; değilsen "Ara verdim"e bas.</p>':''}</div>`}
 function kpis(){const s=sum(st.day),r=st.reports[st.day],i=dayInfo(st.sid,st.day);
   return `<div class="kpis"><div><small>Tamamlanan</small><b>${s.done} / ${s.n}</b></div><div><small>Çalışma süresi</small><b>${hm(i.min)}</b>${i.timer&&i.manual&&Math.abs(i.timer-i.manual)>15?`<small>beyan: ${hm(i.manual)}</small>`:''}</div><div><small>Gün sonu raporu</small><b>${r?'Saat '+esc(r.sent):'Bekleniyor'}</b>${r?.waAt?'<small>veliye gönderildi ✓</small>':''}</div></div>`}
@@ -768,6 +772,16 @@ function vWrongs(){const ro=st.role==='veli',subsIn=[...new Set(st.wrongs.map(w=
   <label class="wide">Kaynak (isteğe bağlı)<input name="src" placeholder="örn. 3D TYT-5, 23. soru"></label>
   <label class="wide">Neden yanlış yaptım? / Not<textarea name="note" placeholder="örn. işlem hatası, formülü unuttum"></textarea></label>
   <button class="btn pri wide">Deftere ekle</button></form></div></aside>`}</div></main>`}
+/* ---------------- okul / dershane ders programları (fotoğraf) ---------------- */
+const SK=['Okul','Dershane','Etüt','Özel ders','Diğer'];
+function schedCard(){const L=st.scheds||[],ed=st.role!=='veli';
+  return `<div class="card" id="schedcard"><h2>🏫 Okul / dershane ders programları</h2><p class="demo">${st.role==='ogrenci'?'Okulunun ya da dershanenin ders programının fotoğrafını yükle; istediğin zaman buradan açıp bakarsın. Koçun da görür, programını buna göre ayarlar.':'Öğrencinin yüklediği okul ve dershane programları. Fotoğrafa dokununca büyür.'}</p>
+  ${L.length?`<div class="scg">${L.map(x=>`<div class="sci"><button class="scimg" data-act="schedzoom" data-id="${esc(x.id)}" aria-label="${esc(x.kind||'')} programını büyüt"><img src="${esc(x.img)}" alt="${esc(x.kind||'Ders')} programı" loading="lazy"></button>
+    <div class="row sp" style="align-items:center"><div><span class="chip">${esc(x.kind||'Program')}</span> <b>${esc(x.title||'')}</b><br><small class="no">${x.d?short(x.d):''} yüklendi</small></div>${ed?`<button class="x" data-act="scheddel" data-id="${esc(x.id)}" aria-label="Programı sil">×</button>`:''}</div></div>`).join('')}</div>`:`<p class="empty">Henüz ders programı yüklenmedi.</p>`}
+  ${ed?`<form class="form" data-f="sched" data-key="sc${esc(st.sid)}" style="margin-top:12px"><label>Tür<select name="kind">${SK.map(k=>`<option>${k}</option>`).join('')}</select></label><label>Başlık (isteğe bağlı)<input name="title" placeholder="örn. 12-A 2. dönem"></label>
+   <label class="wide btn" style="color:var(--red)">${st.simg?'✓ Fotoğraf seçildi · değiştir':'📷 Programın fotoğrafını çek / seç'}<input type="file" accept="image/*" hidden data-act="simg"></label>
+   ${st.simg?`<img src="${esc(st.simg)}" alt="Seçilen program" class="wide" style="max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line)">`:''}
+   <button class="btn pri wide" ${st.simg&&!st.busy?'':'disabled'}>Programı yükle</button></form>`:''}</div>`}
 function compress(file,max=1100,q=.6){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{let m=max,u;do{const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);m=Math.round(m*.8)}while(u.length>850000&&m>300);URL.revokeObjectURL(url);ok(u)};
   img.onerror=()=>no(new Error('Fotoğraf açılamadı'));img.src=url})}
@@ -1114,13 +1128,13 @@ function aiCard(){if(st.role==='veli')return '';const b=st.anBusy;
   <button class="btn pri wide" ${b?'disabled':''}>${b?'Analiz ediliyor… (30-60 sn)':'Analiz et'}</button></form>${st.anErr?`<p class="err">${esc(st.anErr)}</p>`:''}</div>`}
 
 /* ================= YEDEK ================= */
-const SUBCOLS=['tasks','reports','days','meta','exams','wrongs','books','analyses','msgs'];
+const SUBCOLS=['tasks','reports','days','meta','exams','wrongs','books','analyses','msgs','scheds'];
 const plain=v=>v&&typeof v==='object'?(typeof v.toMillis==='function'?v.toMillis():Array.isArray(v)?v.map(plain):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)]))):v;
 async function backup(withImg){st.bkBusy=true;render();
   try{const out={app:CONFIG.SITE_NAME,version:1,createdAt:new Date().toISOString(),config:(await getDoc(doc(db,'config','coach'))).data()||null,users:{},students:{}};
     (await getDocs(collection(db,'users'))).forEach(d=>out.users[d.id]=plain(d.data()));
     for(const s of (await getDocs(collection(db,'students'))).docs){const o={data:plain(s.data())};
-      for(const c of SUBCOLS){o[c]={};(await getDocs(scol(s.id,c))).forEach(d=>{const v=plain(d.data());if(c==='wrongs'&&!withImg&&v.img)v.img='(fotoğraf yedeğe alınmadı)';o[c][d.id]=v})}
+      for(const c of SUBCOLS){o[c]={};(await getDocs(scol(s.id,c))).forEach(d=>{const v=plain(d.data());if((c==='wrongs'||c==='scheds')&&!withImg&&v.img)v.img='(fotoğraf yedeğe alınmadı)';o[c][d.id]=v})}
       out.students[s.id]=o}
     const txt=JSON.stringify(out),name=`kocluk-yedek-${TODAY}.json`,blob=new Blob([txt],{type:'application/json'});
     let shared=false;try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});shared=true}}catch(e){if(e?.name==='AbortError')shared=true}
@@ -1171,7 +1185,7 @@ function reportCard(mode){const r=st.reports[st.day],i=dayInfo(st.sid,st.day);
 function vStudent(){const s=streak(st.reports),we=dow(TODAY)>=4&&!st.exams.some(x=>x.d>=add(monday(TODAY),4));
   return `<main class="band"><div class="wrap">${noticeBanner()}${countdown(true,isM()?'m':LV())}</div><div class="wrap grid"><section>${liveCard(st.sid,'ogrenci')}${srCard()}
   ${we?`<div class="card" style="margin-top:18px"><b>📊 Hafta sonu deneme zamanı.</b> Denemeni çözdüysen <button class="link" data-act="tab" data-k="denemeler">Denemeler</button> sekmesinden gir.</div>`:''}
-  <h2 style="margin-top:22px">${st.wview==='week'?'Haftalık program':esc(nice(st.day))}</h2>${week()}${wkToggle()}
+  <h2 style="margin-top:22px">${st.wview==='week'?'Haftalık program':esc(nice(st.day))}</h2>${week()}<div class="row" style="gap:8px;align-items:center">${wkToggle()}<button class="btn sm gh" data-act="schedopen" style="margin-top:10px">🏫 ${(st.scheds||[]).length?'Okul / dershane programım':'Okul programını yükle'}</button></div>
   ${st.wview==='week'?weekView('ogrenci'):`<div class="card">${kpis()}${taskList('ogrenci')}</div>`}${reportCard('ogrenci')}
   </section><aside>${s>1?`<div class="card"><h2>🔥 ${s} günlük seri</h2><p class="demo">Her gün raporunu gönder, seriyi bozma!</p></div>`:''}<div class="card"><h2>Bu hafta</h2>${bars()}</div>${badgeGrid(true)}</aside></div></main>`}
 
@@ -1260,7 +1274,7 @@ function vProgram(){if(!st.sid)return vToday();const sd=st.sdoc||{},ps=sd.phones
   <form class="form" data-f="lesson" data-key="les${esc(st.sid)}"><label>Gün<select name="w">${DL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label><label>Saat<input type="time" name="time" required></label>
   <label>Ders<select name="sub">${SUBS().map(x=>`<option>${x}</option>`).join('')}</select></label><label>Öğretmen / yer<input name="teacher" placeholder="isteğe bağlı"></label><button class="btn pri wide">Özel ders ekle</button></form></div>
   <div class="card"><h2>Veliye not</h2><p class="demo">Velinin ekranında görünür.</p><form data-f="cnote" data-key="cn${esc(st.sid)}"><textarea name="note">${esc(sd.note||'')}</textarea><button class="btn pri" style="margin-top:10px">Notu kaydet</button></form></div>
-  ${profileCard(false)}${badgeGrid(true)}
+  ${profileCard(false)}${schedCard()}${badgeGrid(true)}
   <div class="card"><h2>Öğrenci bilgileri</h2><form class="form" data-f="info" data-key="info${esc(st.sid)}">
   <label class="wide">Ad soyad<input name="name" value="${esc(sd.name||'')}" required></label><label>Sınıf${clsSelect(sd.cls)}</label>
   <label>Alan (lise)<select name="alan">${Object.entries(ALAN).map(([k,v])=>`<option value="${k}" ${(sd.alan||'SAY')===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1352,7 +1366,7 @@ function render(){pend=false;
   if(st.screen==='loading')h='<p class="band">Yükleniyor…</p>';
   else if(st.screen==='login')h=vLogin();else if(st.screen==='setup')h=vSetup();
   else if(st.screen==='noprofile')h=`<div class="band"><div class="card login"><h2>Hesap bulunamadı</h2><p>Bu kullanıcıya bağlı bir öğrenci yok. Koçunuzla iletişime geçin.</p><p class="err">${esc(st.err||'')}</p><button class="btn" data-act="out">Çıkış</button></div></div>`;
-  else{const t=st.tab;h=header()+(t==='denemeler'?vExams():t==='konular'?vTopics():t==='kitaplar'?vBooks():t==='yardim'?vHelp():t==='yanlis'?vWrongs():t==='profil'?`<main class="band"><div class="wrap grid"><section>${profileCard(st.role==='ogrenci')}</section><aside>${badgeGrid(false)}</aside></div></main>`
+  else{const t=st.tab;h=header()+(t==='denemeler'?vExams():t==='konular'?vTopics():t==='kitaplar'?vBooks():t==='yardim'?vHelp():t==='yanlis'?vWrongs():t==='profil'?`<main class="band"><div class="wrap grid"><section>${profileCard(st.role==='ogrenci')}${schedCard()}</section><aside>${badgeGrid(false)}</aside></div></main>`
     :st.role==='ogrenci'?vStudent():st.role==='veli'?vParent():t==='program'?vProgram():t==='ogrenciler'?vStudents():vToday())}
   if(st.screen==='app'&&['ogrenci','veli'].includes(st.role)&&(st.introOpen||(!introSeen()&&!st.introClosed)))h+=introOverlay();
   else if(st.screen==='app'&&(st.mOpen||(['ogrenci','veli'].includes(st.role)&&isM()&&st.sdoc&&!mSeen()&&!st.mClosed)))h+=maarifOverlay();
@@ -1360,7 +1374,7 @@ function render(){pend=false;
   if(st.focus&&st.screen==='app'&&st.role==='ogrenci')h=focusView();
   if(st.mrep&&st.screen==='app'&&st.role==='koc')h=vMrep();
   if(st.ask&&st.screen==='app'&&st.role==='ogrenci')h+=askView();
-  if(st.zoom)h+=`<div class="zoom" data-act="unzoom"><img src="${esc(st.zoom)}" alt="Soru fotoğrafı"></div>`;
+  if(st.zoom)h+=`<div class="zoom" data-act="unzoom"><img src="${esc(st.zoom)}" alt="Büyütülmüş fotoğraf"></div>`;
   root.innerHTML=h;restoreForms(snap);if(st.screen==='app')checkBadges();drawCharts();exCalc();
 }
 function tick(){const n=Date.now(),c=cdLeft(),cl=cdLeft(LGS_D);document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=(e.closest('[data-lgs]')?cl:c)[e.dataset.cd]);document.querySelectorAll('[data-live=since]').forEach(e=>e.textContent=hm((n-+e.dataset.ts)/60000));
@@ -1386,8 +1400,9 @@ async function timer(act){const nt=key(new Date());if(nt!==TODAY)TODAY=nt;const 
   else if(act==='renew'){close();ses.push({s:now,e:null});state='calisiyor';since=dd.since||now} // "hâlâ çalışıyorum": süre kaybolmadan yeni oturum
   else if(act==='capclose'){const l=ses[ses.length-1];if(l&&!l.e)l.e=Math.min(now,l.s+CAP);state='mola';since=l?.e||now} // cevap yok: 4 saatte kes
   else if(act==='pause'){close();state='mola'}else{close();state='bitti'}
-  const data={d:k,sessions:ses,state,since};st.days[st.sid+'|'+k]={...dd,...data};render();
-  await setDoc(sref(st.sid,'days',k),data,{merge:true})}
+  const data={d:k,sessions:ses,state,since},sid=st.sid;st.days[sid+'|'+k]={...dd,...data};st.tmPend=Date.now();st.tmErr='';render();setTimeout(()=>{if(st.tmPend)render()},3500);
+  try{await setDoc(sref(sid,'days',k),data,{merge:true});st.tmPend=0;render()}
+  catch(e){st.tmPend=0;if(Object.keys(dd).length)st.days[sid+'|'+k]=dd;else delete st.days[sid+'|'+k];st.tmErr=/permission|insufficient/i.test(String(e?.code||e?.message))?'Kayıt sunucu tarafından reddedildi. Sayfayı yenileyip tekrar dene; düzelmezse koçuna haber ver.':'Kayıt yapılamadı: '+msg(e);render();throw e}}
 
 document.addEventListener('click',async e=>{
   const mk=e.target.closest('a[data-mark]');if(mk&&mk.dataset.mark){const p=mk.dataset.mark.split('|');
@@ -1418,7 +1433,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pxclear'){st.pxFound=null;st.pxFiles=[];render()}
   else if(a==='pxsave'){const L=(st.pxFound||[]).filter(x=>x.sel);if(!L.length)return toast('Eklenecek deneme seçin');if(L.some(x=>!x.d))return toast('Seçili denemelerin hepsine tarih yazın');
     run(async()=>{const bt=writeBatch(db);L.forEach(x=>bt.set(doc(scol(st.sid,'exams')),{d:x.d,type:x.type,alan:x.alan,name:x.name,res:x.res,nets:x.nets,total:x.total,...(x.konular?.length?{konular:x.konular}:{}),past:true,src:'belge',by:st.role,at:serverTimestamp()}));await bt.commit();st.pxFound=null;st.pOpen=true;render()},L.length+' geçmiş deneme eklendi ✓')}
-  else if(a==='tm'){run(()=>timer(b.dataset.k),b.dataset.k==='start'?'İyi çalışmalar!':b.dataset.k==='pause'?'Mola başladı':'Bugünlük bitti, raporunu yazmayı unutma')}
+  else if(a==='tm'){if(st.tmBusy)return;st.tmBusy=true;setTimeout(()=>st.tmBusy=false,800);const k=b.dataset.k;toast(k==='start'?'İyi çalışmalar!':k==='pause'?'Mola başladı':'Bugünlük bitti, raporunu yazmayı unutma');timer(k).catch(e=>{console.error(e);toast(st.tmErr||msg(e))})}
   else if(a==='tog'){const t=findT(b.dataset.id);if(t)run(()=>updateDoc(tref(t.id),{done:!t.done}))}
   else if(a==='del'){run(()=>deleteDoc(tref(b.dataset.id)))}
   else if(a==='delex'){run(()=>deleteDoc(sref(st.sid,'exams',b.dataset.id)),'Deneme silindi')}
@@ -1439,6 +1454,9 @@ document.addEventListener('click',async e=>{
   else if(a==='wf'){st.wf=b.dataset.k;render()}
   else if(a==='zoom'){const w=st.wrongs.find(x=>x.id===b.dataset.id);st.zoom=w?.img;render()}
   else if(a==='unzoom'){st.zoom=null;render()}
+  else if(a==='schedzoom'){const x=(st.scheds||[]).find(y=>y.id===b.dataset.id);st.zoom=x?.img;render()}
+  else if(a==='schedopen'){const L=st.scheds||[];if(L.length){st.zoom=L[0].img;render()}else{st.tab='profil';render();setTimeout(()=>document.getElementById('schedcard')?.scrollIntoView({behavior:'smooth'}),80)}}
+  else if(a==='scheddel'){if(st.confirmS!==b.dataset.id){st.confirmS=b.dataset.id;toast('Silmek için tekrar dokunun');return}st.confirmS=null;run(()=>deleteDoc(sref(st.sid,'scheds',b.dataset.id)),'Program silindi')}
   else if(a==='seg'){st.seg=b.dataset.k;try{localStorage.setItem('seg',st.seg)}catch{}render()}
   else if(a==='askyes'){st.askDone=st.ask;st.ask=null;try{await timer('renew')}catch(e){toast(msg(e))}toast('Harika, devam! 💪')}
   else if(a==='askno'){st.askDone=st.ask;st.ask=null;try{await timer('pause')}catch(e){toast(msg(e))}}
@@ -1504,6 +1522,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.act==='anfiles'){st.anFiles=[...t.files].slice(0,8);st.anErr='';render()}
   else if(t.dataset.act==='onlymiss'){st.onlyMiss=t.checked;render()}
   else if(t.dataset.act==='wsub'){st.wsub=t.value;render()}
+  else if(t.dataset.act==='simg'&&t.files[0]){compress(t.files[0],1700,.72).then(u=>{st.simg=u;render()}).catch(x=>toast(x.message))}
   else if(t.dataset.act==='wimg'&&t.files[0]){const f=t.files[0];compress(f).then(u=>{st.wimg=u;render()}).catch(x=>toast(x.message))}
   else if(t.dataset.ai){const it=st.ai.items[+t.dataset.i];it[t.dataset.ai]=t.type==='checkbox'?t.checked:t.value}});
 document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,f=new FormData(fm),id=fm.dataset.f,clear=()=>{fm.reset();if(fm.dataset.key)fm.removeAttribute('data-key')};
@@ -1530,6 +1549,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
     run(async()=>{const r=await addDoc(scol(st.sid,'exams'),{d:f.get('d')||TODAY,type:ty,alan:al,name:String(f.get('name')||'').trim(),res,nets,total:Math.round(tot*100)/100,...(st.prefill?.konular?.length?{konular:st.prefill.konular}:{}),...(st.prefill?.aid?{aid:st.prefill.aid}:{}),by:st.role,at:serverTimestamp()});clear();st.prefill=null;st.exSend=r.id;render();scrollTo(0,0)},'Deneme kaydedildi. Veliye gönderebilirsin 👆')}
   else if(id==='prof'){const d={};['alan','uni1','uni2','uni3','okul','neden'].forEach(k=>{if(f.has(k))d[k]=String(f.get(k)||'').trim()});['hedefSira','hedefTyt','hedefAyt','hedefLgs','hedefPuan','hedefYuzde'].forEach(k=>{if(f.has(k))d[k]=+String(f.get(k)).replace(',','.')||0});
     run(()=>setDoc(sref(st.sid,'meta','profile'),d,{merge:true}),'Profil kaydedildi')}
+  else if(id==='sched'){if(!st.simg)return toast('Programın fotoğrafını seçin');const img=st.simg;
+    run(async()=>{await addDoc(scol(st.sid,'scheds'),{img,kind:SK.includes(f.get('kind'))?f.get('kind'):'Diğer',title:String(f.get('title')||'').trim().slice(0,60),d:TODAY,at:Date.now(),by:st.role});st.simg=null;clear();render()},'Ders programı yüklendi 🏫')}
   else if(id==='wrong'){if(!st.wimg&&!String(f.get('note')||'').trim())return toast('Sorunun fotoğrafını ekleyin');const img=st.wimg||'';
     run(async()=>{await addDoc(scol(st.sid,'wrongs'),{d:TODAY,at:Date.now(),sub:f.get('sub'),topic:String(f.get('topic')||'').trim(),src:String(f.get('src')||'').trim(),note:String(f.get('note')||'').trim(),img,solved:false,rev:0,due:add(TODAY,1),by:st.role});st.wimg=null;clear();render()},'Yanlış defterine eklendi')}
   else if(id==='book'){const name=String(f.get('name')).trim(),sub=f.get('sub'),status=f.get('status'),pub=String(f.get('pub')||'').trim();
