@@ -211,6 +211,8 @@ ol.pri{margin:0;padding-left:22px;display:grid;gap:10px}ol.pri li::marker{font-w
 .x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--bn,0px));transform:translateX(-50%);background:var(--gr);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center;z-index:9}
 .toast.show{opacity:1}
+.rad{display:flex!important;align-items:center;gap:8px;font-weight:600}.rad input[type=radio],.rad input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none}
+.cfl{display:grid;gap:8px}.cfr{display:grid;grid-template-columns:24px repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:end;border:1px solid var(--line);border-radius:14px;padding:8px 10px}.cfr.ed{border-color:var(--mola)}.cnote{margin:8px 0 0;font-size:14px}
 .gap{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.gap:last-child{border-bottom:0}
 .gnum{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--gc)}
 .gl{display:grid;gap:2px;min-width:0}.gk{font-size:16.5px}.gl small{color:var(--mute);font-size:13px}.gbk{color:var(--ink)!important;opacity:.8}
@@ -661,7 +663,7 @@ function liveCard(sid,mode,name){const s=status(sid),i=dayInfo(sid,TODAY);
   <div class="row" style="gap:12px;flex-wrap:nowrap"><div style="text-align:right"><p class="demo" style="margin:0">Bugün toplam</p>${firstStart(sid,TODAY)?`<p class="demo" style="margin:0">başlangıç ${clock(firstStart(sid,TODAY))}</p>`:''}<p class="demo" style="margin:0">hedef ${dayGoal()} sa</p></div>${tRing(sid,i.min)}</div></div>
   ${btns?`<div class="row" style="margin-top:12px">${btns}</div>`:''}
   ${mode==='ogrenci'&&st.tmPend&&Date.now()-st.tmPend>3000?'<p class="demo" style="margin-top:10px">⏳ İnternet bekleniyor. Sayaç kaydın bu cihazda saklandı; bağlantı gelince kendiliğinden gönderilecek. Sayfayı kapatsan da kaybolmaz.</p>':''}
-  ${mode==='ogrenci'&&st.tmErr?`<p class="err">⚠️ ${esc(st.tmErr)}</p>`:''}
+  ${mode==='ogrenci'&&st.tmErr?`<p class="err">⚠️ ${esc(st.tmErr)}</p>`:''}${coachNote(sid)}
   ${mode==='ogrenci'&&s.c==='on'&&Date.now()-s.since>3*3600e3?'<p class="err">3 saattir mola vermedin. Gerçekten çalışıyorsan kısa bir mola iyi gelir; değilsen "Ara verdim"e bas.</p>':''}</div>`}
 function kpis(){const s=sum(st.day),r=st.reports[st.day],i=dayInfo(st.sid,st.day);
   return `<div class="kpis"><div><small>Tamamlanan</small><b>${s.done} / ${s.n}</b></div><div><small>Çalışma süresi</small><b>${hm(i.min)}</b>${i.timer&&i.manual&&Math.abs(i.timer-i.manual)>15?`<small>beyan: ${hm(i.manual)}</small>`:''}</div><div><small>Gün sonu raporu</small><b>${r?'Saat '+esc(r.sent):'Bekleniyor'}</b>${r?.waAt?'<small>veliye gönderildi ✓</small>':''}</div></div>`}
@@ -930,6 +932,48 @@ function exClass(){const ids=st.students.map(s=>s.id),agg=new Map();let n=0;
   const L=[...agg.values()].filter(a=>a.names.length>=1).sort((a,b)=>b.names.length-a.names.length||b.lost-a.lost).slice(0,30);
   return `<div class="wrap"><div class="card"><h2>👥 Sınıfın ortak eksikleri</h2><p class="demo">Deneme konu tablolarına göre öğrencilerinizin açık eksikleri. Aynı konuda birden çok öğrenci varsa grup dersi için iyi bir aday. (${n} öğrencinin konu verisi var.)</p>
   ${L.length?`<div class="mtw"><table class="mt"><tr><th>Konu</th><th>Ders</th><th class="n">Öğrenci</th><th>Kimler</th></tr>${L.map(a=>`<tr><td><b>${esc(a.konu)}</b></td><td>${esc(a.ders)}</td><td class="n"><b>${a.names.length}</b></td><td><small>${a.names.map(esc).join(', ')}</small></td></tr>`).join('')}</table></div>`:'<p class="empty">Henüz konu bilgisi olan deneme yok.</p>'}</div></div>`}
+
+
+/* ---------------- koç: sayacı durdur / süreyi düzelt ---------------- */
+const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const atTime=(k,hm)=>{const[h,m]=String(hm||'').split(':').map(Number);if(isNaN(h)||isNaN(m))return null;const d=parse(k);d.setHours(h,m,0,0);return d.getTime()};
+function openSes(sid){for(const k of [TODAY,add(TODAY,-1)]){const dd=st.days[sid+'|'+k];const L=dd?.sessions||[];const i=L.findIndex(x=>!x.e);if(i>=0)return{k,dd,i,s:L[i]}}return null}
+function coachNote(sid){const dd=st.days[sid+'|'+TODAY]||st.days[sid+'|'+add(TODAY,-1)];if(!dd)return '';const cs=dd.coachStop,ed=(dd.sessions||[]).some(x=>x.ed);
+  return (cs&&status(sid).c!=='on'?`<p class="demo cnote">⏹ Koçun sayacını saat <b>${hhmm(cs.e)}</b> itibarıyla durdurdu.${st.role==='ogrenci'?' Çalışmaya devam ediyorsan "Çalışmaya döndüm"e bas.':''}</p>`:'')+(ed?'<p class="demo cnote">✏️ Bugünkü süren koçun tarafından düzenlendi.</p>':'')}
+function coachTimerModal(){const m=st.cm;if(!m)return '';const x=st.students.find(y=>y.id===m.sid);if(!x)return '';const nm=esc(x.name);
+  if(m.mode==='stop'){const o=openSes(x.id);if(!o)return `<div class="intro" role="dialog" aria-modal="true"><div class="ibox"><div class="fphd"><h2 style="margin:0">⏹ Sayacı durdur</h2><button class="x" data-act="cmx" aria-label="Kapat">×</button></div><p>${nm} şu an çalışmıyor görünüyor.</p></div></div>`;
+    return `<div class="intro" role="dialog" aria-modal="true" aria-label="Sayacı durdur"><div class="ibox"><div class="fphd"><h2 style="margin:0">⏹ ${nm} · sayacı durdur</h2><button class="x" data-act="cmx" aria-label="Kapat">×</button></div>
+    <p class="demo">Sayaç saat <b>${hhmm(o.s.s)}</b> itibarıyla açık (${hm((Date.now()-o.s.s)/6e4)}). Durdurduğun andan sonrası çalışma sayılmaz; öğrenci isterse "Çalışmaya döndüm" ile yeniden başlatabilir.</p>
+    <form class="form" data-f="cstop" style="grid-template-columns:minmax(0,1fr)">
+    <label class="rad"><input type="radio" name="w" value="now" checked> Şimdi durdur (${hhmm(Date.now())})</label>
+    <label class="rad"><input type="radio" name="w" value="at"> Şu saatte bıraktı: <input type="time" name="t" value="${hhmm(Date.now())}" style="width:auto;display:inline-block;margin-left:6px" data-act="cstopt"></label>
+    <label class="rad"><input type="checkbox" name="bildir" checked> ${nm} bildirim olarak görsün</label>
+    <button class="btn pri" style="border-color:var(--bad);background:var(--bad)">Sayacı durdur</button></form></div></div>`}
+  const k=m.d||TODAY,dd=st.days[x.id+'|'+k],L=(dd?.sessions||[]).map((y,i)=>({...y,i})).filter(y=>key(new Date(y.s))===k||!y.e),tot=L.reduce((a,y)=>a+Math.min(CAP,((y.e||Date.now())-y.s))/6e4,0);
+  return `<div class="intro" role="dialog" aria-modal="true" aria-label="Süreyi düzelt"><div class="ibox" style="max-width:560px"><div class="fphd"><h2 style="margin:0">⏱ ${nm} · süreyi düzelt</h2><button class="x" data-act="cmx" aria-label="Kapat">×</button></div>
+  <label style="display:block;margin:8px 0">Gün <input type="date" data-act="cfixd" value="${k}" min="${add(TODAY,-14)}" max="${TODAY}" style="width:auto"></label>
+  ${L.length?`<form class="form" data-f="cfix" style="grid-template-columns:minmax(0,1fr)"><input type="hidden" name="k" value="${k}">
+  <div class="cfl">${L.map(y=>`<div class="cfr${y.ed?' ed':''}"><span class="demo">${y.i+1}.</span><label>Başladı<input type="time" name="s_${y.i}" value="${hhmm(y.s)}" required></label>${y.e?`<label>Bitti<input type="time" name="e_${y.i}" value="${hhmm(y.e)}" required></label>`:'<span class="chip" style="align-self:end">▶ devam ediyor</span>'}<label class="rad" style="align-self:end"><input type="checkbox" name="del_${y.i}"> Sil</label></div>`).join('')}</div>
+  <p class="demo" style="margin:0">Şu anki toplam: <b>${hm(Math.round(tot))}</b>. Gece yarısını geçen bir oturumda bitiş saati başlangıçtan küçükse ertesi gün sayılır. Düzenlenen oturumlar işaretli kalır.</p>
+  <label class="rad"><input type="checkbox" name="bildir" checked> ${nm} bildirim olarak görsün</label>
+  <button class="btn pri">Kaydet</button></form>`:`<p class="empty">${short(k)} günü için sayaç kaydı yok.</p>`}</div></div>`}
+async function coachStop(sid,f){const o=openSes(sid);if(!o)return toast('Sayaç zaten kapalı');const now=Date.now();let e=now;
+  if(f.get('w')==='at'){e=atTime(TODAY,f.get('t'));if(e>now)e-=864e5;if(!e||e<o.s.s)return toast('Bu saat, sayacın başladığı saatten ('+hhmm(o.s.s)+') önce olamaz');}
+  const L=(o.dd.sessions||[]).map(y=>({...y}));L[o.i]={...L[o.i],e,by:'koc'};const data={sessions:L,state:'mola',since:e,coachStop:{at:now,e}};
+  await setDoc(sref(sid,'days',o.k),data,{merge:true});st.days[sid+'|'+o.k]={...o.dd,...data};
+  if(f.get('bildir'))await addDoc(scol(sid,'msgs'),{to:'ogrenci',type:'hatirlatma',title:'⏹ Sayacın durduruldu',body:`Koçun sayacını saat ${hhmm(e)} itibarıyla durdurdu. O saatten sonrası çalışma sayılmadı. Çalışmaya devam ediyorsan "Çalışmaya döndüm"e bas.`,at:now,readBy:{}});
+  st.cm=null;render();toast(`⏹ Sayaç ${hhmm(e)} olarak durduruldu`)}
+async function coachFix(sid,f){const k=f.get('k'),dd=st.days[sid+'|'+k];if(!dd)return;const L=[];let bad='';const before=JSON.stringify(dd.sessions||[]);
+  (dd.sessions||[]).forEach((y,i)=>{if(f.get('del_'+i))return;const sv=f.get('s_'+i);if(sv==null){L.push(y);return}
+    const sT=atTime(key(new Date(y.s)),sv);let eT=y.e?atTime(key(new Date(y.s)),f.get('e_'+i)):null;if(eT!=null&&eT<=sT)eT+=864e5;
+    if(eT!=null&&eT-sT>CAP)bad=`${i+1}. oturum 4 saatten uzun olamaz`;if(!y.e&&sT>Date.now())bad='Başlangıç saati ileride olamaz';
+    const ch=sT!==y.s||(y.e&&eT!==y.e);L.push(ch?{...y,s:sT,...(y.e?{e:eT}:{}),ed:1}:y)});
+  if(bad)return toast(bad);if(JSON.stringify(L)===before)return toast('Değişiklik yok');
+  const del=(dd.sessions||[]).length-L.length,ed=L.some((y,i)=>y.ed)||del>0;const data={d:dd.d||k,sessions:L.sort((a,b)=>a.s-b.s),edits:(dd.edits||[]).concat([{at:Date.now(),by:'koc'}]).slice(-10)};
+  if(!L.length){data.state='yok';data.since=null}
+  await setDoc(sref(sid,'days',k),data,{merge:true});st.days[sid+'|'+k]={...dd,...data};
+  if(f.get('bildir'))await addDoc(scol(sid,'msgs'),{to:'ogrenci',type:'hatirlatma',title:'✏️ Çalışma süren düzenlendi',body:`Koçun ${short(k)} günündeki sayaç kaydını düzenledi.${del?` ${del} oturum silindi.`:''} Yeni toplam: ${hm(Math.round(L.reduce((a,y)=>a+Math.min(CAP,((y.e||Date.now())-y.s))/6e4,0)))}.`,at:Date.now(),readBy:{}});
+  st.cm=null;render();toast('Süre güncellendi ✏️')}
 
 /* ---------------- konu takibi ---------------- */
 const bits=n=>(n&1)+(n>>1&1)+(n>>2&1);
@@ -1850,7 +1894,7 @@ function vToday(){if(!st.students.length)return `<main class="band"><div class="
     <td>${startCell(x)}</td><td class="n">${d}/${o.tasks.length}</td><td class="n" data-live="total" data-key="${esc(x.id)}">${hm(i.min)}</td>
     <td>${o.rep?`<span class="ok">Geldi ${esc(o.rep.sent)}</span>${o.rep.late?' <small class="warn">· geç</small>':''}${o.rep.waAt?' <small>· veliye ✓</small>':''}${o.rep.note?`<br><small>${esc(o.rep.note)}</small>`:''}`:'<span class="no">Bekleniyor</span>'}</td>
     <td class="n">${e?fN(total(e))+(xl==='yks'?'':` <small class="no">${xl==='lgs'?'LGS':'dnm'}</small>`):'—'}</td>
-    <td><div class="row"><button class="btn sm" data-act="open" data-sid="${esc(x.id)}">Programı aç</button>${o.rep?`<button class="btn sm wa" data-act="ovsend" data-sid="${esc(x.id)}">Raporu ilet</button>`:''}</div></td></tr>`}).join('');
+    <td><div class="row">${s.c==='on'?`<button class="btn sm" style="border-color:var(--bad);color:var(--bad)" data-act="cstop" data-sid="${esc(x.id)}">⏹ Durdur</button>`:''}<button class="btn sm gh" data-act="cfix" data-sid="${esc(x.id)}" title="Süreyi düzelt">⏱ Süre</button><button class="btn sm" data-act="open" data-sid="${esc(x.id)}">Programı aç</button>${o.rep?`<button class="btn sm wa" data-act="ovsend" data-sid="${esc(x.id)}">Raporu ilet</button>`:''}</div></td></tr>`}).join('');
   const ox=st.ovSend&&st.students.find(s=>s.id===st.ovSend),oo=ox&&st.ov[ox.id];
   return `<main class="band"><div class="wrap card"><div class="row sp"><h2>Bugün · ${esc(nice(TODAY))}</h2>${countdown(false)}</div>${segTabs()}${reqBanner()}${molaCard()}${alertsCard()}${reminders()}
   ${ox&&oo?.rep?sendBox(reportText(ox.name,TODAY,oo.tasks,dayInfo(ox.id,TODAY),oo.rep,streak(oo.reports),lessonsOn(ox,TODAY)),ox,'rep|'+TODAY+'|'+ox.id,ox.name+' – raporu veliye ilet'):''}
@@ -2017,6 +2061,7 @@ function render(){pend=false;
   if(st.screen==='app'&&['ogrenci','veli'].includes(st.role)&&(st.introOpen||(!introSeen()&&!st.introClosed)))h+=introOverlay();
   else if(st.screen==='app'&&(st.mOpen||(['ogrenci','veli'].includes(st.role)&&isM()&&st.sdoc&&!mSeen()&&!st.mClosed)))h+=maarifOverlay();
   else if(st.screen==='app'&&st.sdoc&&(st.fOpen||(['ogrenci','veli'].includes(st.role)&&!fSeen()&&!st.fClosed)))h+=forestOverlay();
+  else if(st.screen==='app'&&st.cm)h+=coachTimerModal();
   else if(st.screen==='app'&&st.kp)h+=kpOverlay();
   else if(st.screen==='app'&&st.F&&st.fDet)h+=fDetail();
   else if(st.screen==='app'&&st.F&&st.fPick)h+=fPicker();
@@ -2068,6 +2113,8 @@ document.addEventListener('click',async e=>{
   else if(a==='out'){if(st.screen==='app'&&st.role!=='koc'&&!st.outAsk){st.outAsk=true;render();setTimeout(()=>{st.outAsk=false;render()},4000);return}st.outAsk=false;st.pw=false;await A.signOut(auth)}
   else if(a==='showpw'){const i=b.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'göster':'gizle'}
   else if(a==='pw'){st.pw=!st.pw;render()}
+  else if(a==='cstop'||a==='cfix'){st.cm={sid:b.dataset.sid,mode:a==='cstop'?'stop':'fix',d:TODAY};render()}
+  else if(a==='cmx'){st.cm=null;render()}
   else if(a==='etab'){st.etab=b.dataset.k;render();scrollTo({top:0})}
   else if(a==='gfilt'){st.gf=b.dataset.k;st.etab='eksik';render()}
   else if(a==='pcx'){st.exPost=null;render()}
@@ -2203,6 +2250,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d?.classList?.contain
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='who'){st.sid=t.value;st.ai=null;st.exSend=null;st.karne=false;subWeek();render()}
   else if(t.dataset.act==='gders'){st.gd=t.value;render()}
+  else if(t.dataset.act==='cfixd'&&st.cm){st.cm={...st.cm,d:t.value>TODAY?TODAY:t.value};render()}
+  else if(t.dataset.act==='cstopt'){const r=t.form?.querySelector('input[name=w][value=at]');if(r)r.checked=true}
   else if(t.dataset.act==='extype'){st.exType=t.value;render()}
   else if(t.dataset.act==='exalan'){st.exAlan=t.value;render()}
   else if(['pty','pal','pmode'].includes(t.dataset.act)){const fm=t.form;if(fm?.d?.value)st.pD=fm.d.value;if(t.dataset.act==='pty')st.pTy=t.value;else if(t.dataset.act==='pal')st.pAl=t.value;else st.pMode=t.value;st.pOpen=true;render()}
@@ -2240,6 +2289,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.targe
     rows.forEach(([k],i)=>{const d=+f.get('d_'+i)||0,y=+f.get('y_'+i)||0,n=Math.round((d-y/wDiv(ty))*100)/100;res[k]=[d,y];nets[k]=n;tot+=n});
     if(!rows.some((_,i)=>+f.get('d_'+i)||+f.get('y_'+i)))return toast('En az bir dersin doğru/yanlış sayısını girin');
     run(async()=>{const r=await addDoc(scol(st.sid,'exams'),{d:f.get('d')||TODAY,type:ty,alan:al,name:String(f.get('name')||'').trim(),res,nets,total:Math.round(tot*100)/100,...(st.prefill?.konular?.length?{konular:st.prefill.konular}:{}),...(st.prefill?.aid?{aid:st.prefill.aid}:{}),by:st.role,at:serverTimestamp()});const hadK=!!st.prefill?.konular?.length;clear();st.prefill=null;st.exPost=r.id;st.etab='genel';if(!hadK){st.kp=r.id;st.kpSel=new Set();st.kpOpen=null}render();scrollTo(0,0)},'Deneme kaydedildi 🎉')}
+  else if(id==='cstop'){run(()=>coachStop(st.cm.sid,f))}
+  else if(id==='cfix'){run(()=>coachFix(st.cm.sid,f))}
   else if(id==='fgift'){const n=Math.round(+f.get('n')),note=String(f.get('note')||'').trim().slice(0,60);if(!(n>0&&n<=5000))return toast('1–5000 arası bir sayı girin');run(async()=>{await addDoc(scol(st.sid,'gifts'),{n,note,at:Date.now(),k:TODAY});clear()},`🎁 ${n} coin hediye edildi`)}
   else if(id==='orman'){const ad=String(f.get('ad')||'').trim().slice(0,40);run(()=>setDoc(sref(st.sid,'meta','profile'),{ormanAd:ad},{merge:true}),'Orman adı kaydedildi')}
   else if(id==='prof'){const d={};['alan','uni1','uni2','uni3','okul','neden'].forEach(k=>{if(f.has(k))d[k]=String(f.get(k)||'').trim()});['hedefSira','hedefTyt','hedefAyt','hedefLgs','hedefPuan','hedefYuzde','gunHedef'].forEach(k=>{if(f.has(k))d[k]=+String(f.get(k)).replace(',','.')||0});
