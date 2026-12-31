@@ -211,6 +211,7 @@ ol.pri{margin:0;padding-left:22px;display:grid;gap:10px}ol.pri li::marker{font-w
 .x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--bn,0px));transform:translateX(-50%);background:var(--gr);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center;z-index:9}
 .toast.show{opacity:1}
+button,a,label,summary,[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active,.btn:active{transform:scale(.97)}
 .gsc{border-color:color-mix(in srgb,#0ea5e9 40%,var(--line))}
 .gstabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;scrollbar-width:none}.gstabs button{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--tint);color:var(--ink2);position:relative}.gstabs button.on{background:var(--ink);color:var(--card)}.gstabs i{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 .gsimg{all:unset;box-sizing:border-box;cursor:zoom-in;display:block;width:100%;position:relative;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);margin-bottom:12px}.gsimg img{display:block;width:100%;max-height:440px;object-fit:contain}.gsimg span{position:absolute;right:8px;bottom:8px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
@@ -493,10 +494,13 @@ const monday=k=>{const d=parse(k);return add(k,-((d.getDay()+6)%7))};
 const dow=k=>(parse(k).getDay()+6)%7;
 let TODAY=key(new Date());
 const hm=m=>{m=Math.round(m||0);const h=Math.floor(m/60),r=m%60;return h?(h+' sa'+(r?' '+r+' dk':'')):r+' dk'};
-const nice=k=>parse(k).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
-const short=k=>parse(k).toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const memo=(f,M=new Map())=>x=>{let v=M.get(x);if(v===undefined){if(M.size>20000)M.clear();v=f(x);M.set(x,v)}return v};
+const IMGM=new Map();function imgU(u){if(!u||typeof u!=='string'||!u.startsWith('data:'))return u||'';let v=IMGM.get(u);if(v)return v;try{const i=u.indexOf(','),mt=u.slice(5,u.indexOf(';')),bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);v=URL.createObjectURL(new Blob([a],{type:mt||'image/jpeg'}))}catch{v=u}if(IMGM.size>400)IMGM.clear();IMGM.set(u,v);return v}
+const DFn=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',weekday:'long'}),DFs=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long'}),NF2=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+const nice=memo(k=>DFn.format(parse(k)));
+const short=memo(k=>DFs.format(parse(k)));
 const clock=ts=>{const n=new Date(ts);return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
-const fN=n=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
+const fN=memo(n=>NF2.format(+n||0));
 const sign=n=>(n>0?'+':'')+fN(n);
 const uname=u=>String(u||'').trim().toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9._-]/g,'');
 const mail=(u,n)=>uname(u)+(n>1?'+'+n:'')+'@'+CONFIG.USER_DOMAIN;
@@ -847,17 +851,18 @@ function drawCharts(){ros.forEach(r=>r.disconnect());ros.length=0;
    Kaynaklar: deneme konu tabloları + elle işaretlenen konular + yanlış defteri
    Çalışma sinyalleri: tamamlanan görevler, konu takip işaretleri, çözülen yanlışlar
    ================================================================ */
-const nrmT=s=>String(s||'').toLocaleLowerCase('tr').replace(/[–—\-_/(),.:;'"!?+]/g,' ').replace(/\s+/g,' ').trim();
+const nrmT=memo(s=>String(s||'').toLocaleLowerCase('tr').replace(/[–—\-_/(),.:;'"!?+]/g,' ').replace(/\s+/g,' ').trim());
 const STOPW=new Set(['ve','ile','de','da','konu','konusu','tekrar','tekrarı','soru','sorular','test','testi','çözümü','çözüm','çalışma','calisma','sayfa','adet','tane']);
-const toksT=s=>nrmT(s).split(' ').filter(w=>w.length>1&&!STOPW.has(w)&&!/^\d+$/.test(w));
+const toksT=memo(s=>nrmT(s).split(' ').filter(w=>w.length>1&&!STOPW.has(w)&&!/^\d+$/.test(w)));
 const tokEq=(a,b)=>a===b||(a.length>=4&&b.length>=4&&a.slice(0,5)===b.slice(0,5));
 function simT(a,b){const A=toksT(a),B=toksT(b);if(!A.length||!B.length)return 0;let m=0;A.forEach(x=>{if(B.some(y=>tokEq(x,y)))m++});return m/Math.min(A.length,B.length)*Math.pow(m/Math.max(A.length,B.length),.25)}
-const dersKey=d=>{let k=nrmT(d).replace(/\s*\d+$/,'').replace(/ grubu$/,'').replace(/ bilimleri$/,'').trim();if(k==='paragraf')k='türkçe';if(k==='yabancı dil')k='ingilizce';return k};
+const dersKey=memo(d=>{let k=nrmT(d).replace(/\s*\d+$/,'').replace(/ grubu$/,'').replace(/ bilimleri$/,'').trim();if(k==='paragraf')k='türkçe';if(k==='yabancı dil')k='ingilizce';return k});
 const dersFam=(a,b)=>{const x=dersKey(a),y=dersKey(b);if(x===y)return true;const M=['matematik','geometri'];return M.includes(x)&&M.includes(y)};
 const texFor=sd=>{const lv=lvlOf(sd),g=gradeOf(sd);return lv==='yks'?([9,10,11].includes(g)?['T28','A28']:['TYT','AYT']):lv==='lgs'?['LGS']:[g===7?'O7':'O6']};
 const texOfTy=(sd,ty)=>{const L=texFor(sd);return ty==='AYT'?L[1]:L[0]};
-function catFor(sd){const out=[];texFor(sd).forEach(ex=>(TOPICS[ex]||[]).forEach((s,si)=>s[1].forEach((k,ti)=>out.push({ders:s[0],konu:k,tk:ex+si+'_'+ti,ex,n:s[1].length}))));return out}
-function canonIn(cat,ders,konu){let best=null,bs=0;for(const c of cat){if(ders&&!dersFam(c.ders,ders))continue;const v=simT(konu,c.konu);if(v>bs){bs=v;best=c}}return bs>=.55?best:null}
+const CATM=new Map();function catFor(sd){const ck=texFor(sd).join(',');if(CATM.has(ck))return CATM.get(ck);const out=[];texFor(sd).forEach(ex=>(TOPICS[ex]||[]).forEach((s,si)=>s[1].forEach((k,ti)=>out.push({ders:s[0],konu:k,tk:ex+si+'_'+ti,ex,n:s[1].length}))));out._k=ck;CATM.set(ck,out);return out}
+const CANM=new Map();function canonIn(cat,ders,konu){const mk=(cat._k||'')+'\u0001'+ders+'\u0001'+konu;if(cat._k&&CANM.has(mk))return CANM.get(mk);const r=canonIn0(cat,ders,konu);if(cat._k){if(CANM.size>20000)CANM.clear();CANM.set(mk,r)}return r}
+function canonIn0(cat,ders,konu){let best=null,bs=0;for(const c of cat){if(ders&&!dersFam(c.ders,ders))continue;const v=simT(konu,c.konu);if(v>bs){bs=v;best=c}}return bs>=.55?best:null}
 const ST={kritik:['🔴','Kritik','#dc2626'],zayif:['🟠','Zayıf','#ea580c'],calisiliyor:['🟡','Çalışılıyor','#ca8a04'],geri:['↩️','Geri döndü','#9333ea'],kapandi:['🟢','Kapandı','#16a34a']};
 const locN=n=>{const u=n%10,t=Math.floor(n%100/10);const U=['','inde','sinde','ünde','ünde','inde','sında','sinde','inde','unda'],T=['','unda','sinde','unda','ında','sinde','ında','inde','inde','ında'];return n+"'"+(u?U[u]:t?T[t]:'ında')};
 const QOF=(ders)=>{const all=[...TYT,...Object.values(AYT).flat(),...LGS_R,...ORTA_R];const r=all.find(([k])=>dersFam(k,ders));return r?r[1]:10};
@@ -1105,15 +1110,15 @@ function gsCard(){if(st.role!=='ogrenci')return '';const L=gsMine();if(!L.length
     body=res+(k?`<div class="gskey"><b>Doğru cevap: ${esc(k.cevap)}</b>${k.cozum?`<p>${esc(k.cozum).replace(/\n/g,'<br>')}</p>`:''}</div>`:'')}
   return `<div class="card gsc"><div class="row sp"><h3 style="margin:0">📸 Günün sorusu</h3>${pend>1?`<span class="chip">${pend} cevapsız</span>`:`<span class="chip">+${GS_COIN} 🪙 doğruya</span>`}</div>${tabs}
     <p class="demo" style="margin:6px 0 8px">${gsDayLbl(cur.d)} · Alper abinden${cur.ders?' · '+esc(cur.ders):''}${cur.not?` — ${esc(cur.not)}`:''}</p>
-    <button class="gsimg" data-act="gsview" data-id="${cur.id}" aria-label="Soruyu büyüt"><img src="${cur.img}" alt="Günün sorusu"><span>🔍 Büyüt</span></button>${body}</div>`}
+    <button class="gsimg" data-act="gsview" data-id="${cur.id}" aria-label="Soruyu büyüt"><img src="${imgU(cur.img)}" alt="Günün sorusu"><span>🔍 Büyüt</span></button>${body}</div>`}
 function gsViewer(){const q=(st.gs||[]).find(x=>x.id===st.gsView);if(!q)return '';
-  return `<div class="intro gsv" role="dialog" aria-modal="true" aria-label="Soru"><button class="x" data-act="gsvx" aria-label="Kapat">×</button><div class="gsvs ${st.gsZoom?'z':''}" data-act="gszoom"><img src="${q.img}" alt="Soru"></div><p>${st.gsZoom?'Kaydırarak gez · dokun: küçült':'Dokun: yakınlaştır'}</p></div>`}
+  return `<div class="intro gsv" role="dialog" aria-modal="true" aria-label="Soru"><button class="x" data-act="gsvx" aria-label="Kapat">×</button><div class="gsvs ${st.gsZoom?'z':''}" data-act="gszoom"><img src="${imgU(q.img)}" alt="Soru"></div><p>${st.gsZoom?'Kaydırarak gez · dokun: küçült':'Dokun: yakınlaştır'}</p></div>`}
 /* koç tarafı */
 function gsStats(q){const R=(q.to||[]).map(sid=>{const sd=st.students.find(x=>x.id===sid);if(!sd)return null;const c=st.ov[sid]?.gsc?.[q.id];return{sid,name:sd.name,c,ok:gsOk(q,c,st.gsKey?.[q.id])}}).filter(Boolean);
   return{R,n:R.length,ans:R.filter(r=>r.c).length,dog:R.filter(r=>r.ok===true).length,yan:R.filter(r=>r.ok===false).length,bek:R.filter(r=>r.c&&r.ok==null).length}}
 function gsCoachCard(){if(st.role!=='koc'||!st.students.length)return '';const N=st.gsNew,L=(st.gs||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,st.gsAll?20:4);
   const form=N?`<form class="gsf" data-f="gsnew">
-    <label class="gspick">${N.img?`<img src="${N.img}" alt="Seçilen soru"><span>Fotoğrafı değiştir</span>`:`<b>📷</b><span>Fotoğraf çek ya da galeriden seç</span>`}<input type="file" accept="image/*" hidden data-act="gsimg"></label>
+    <label class="gspick">${N.img?`<img src="${imgU(N.img)}" alt="Seçilen soru"><span>Fotoğrafı değiştir</span>`:`<b>📷</b><span>Fotoğraf çek ya da galeriden seç</span>`}<input type="file" accept="image/*" hidden data-act="gsimg"></label>
     <div class="gsrow"><span>Cevap türü</span><div class="seg3">${[['A-E','A–E'],['A-D','A–D'],['yazili','Yazılı']].map(([v,l])=>`<label><input type="radio" name="tip" value="${v}" ${N.tip===v?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
     <div class="gsrow"><span>Doğru cevap</span>${N.tip==='yazili'?`<input name="cevap" value="${esc(N.cevap||'')}" maxlength="120" placeholder="Örn: 12 ya da x=3">`:`<div class="gsabc sm">${[...gsLet(N.tip)].map(l=>`<label><input type="radio" name="cevap" value="${l}" ${N.cevap===l?'checked':''}><span>${l}</span></label>`).join('')}</div>`}</div>
     <label class="gsrow"><span>Çözüm / açıklama <small>(isteğe bağlı · öğrenci cevapladıktan sonra görür)</small></span><textarea name="cozum" rows="2" maxlength="1200" placeholder="Kısa çözüm ya da ipucu…">${esc(N.cozum||'')}</textarea></label>
@@ -1122,8 +1127,8 @@ function gsCoachCard(){if(st.role!=='koc'||!st.students.length)return '';const N
       ${N.kime==='sec'?`<div class="gssel">${st.students.map(x=>`<label><input type="checkbox" name="s" value="${x.id}" ${N.s?.includes(x.id)?'checked':''}><span>${esc(x.name)}</span></label>`).join('')}</div>`:''}</div>
     <div class="row" style="gap:8px;margin-top:6px"><button class="btn pri" ${st.gsBusy?'disabled':''}>${st.gsBusy?'Gönderiliyor…':`Gönder · ${gsTargets(N).length} öğrenci`}</button><button type="button" class="btn gh" data-act="gsnewx">Vazgeç</button></div></form>`:'';
   const rows=L.map(q=>{const S=gsStats(q),k=st.gsKey?.[q.id],open=st.gsOpen===q.id;
-    return `<div class="gsq ${open?'open':''}"><button class="gsqh" data-act="gsopen" data-id="${q.id}"><img src="${q.img}" alt=""><span><b>${gsDayLbl(q.d)}${q.ders?' · '+esc(q.ders):''}</b><small>Cevap: ${esc(k?.cevap||'–')} · ${S.ans}/${S.n} cevapladı${q.acik?' · 🔓 açıldı':''}</small></span><span class="gsst"><em class="ok">✓${S.dog}</em><em class="no">✗${S.yan}</em>${S.bek?`<em class="wt">?${S.bek}</em>`:''}</span></button>
-    ${open?`<div class="gsqb"><button class="gsimg" data-act="gsview" data-id="${q.id}"><img src="${q.img}" alt="Soru"><span>🔍 Büyüt</span></button>${k?.cozum?`<p class="demo">💡 ${esc(k.cozum)}</p>`:''}
+    return `<div class="gsq ${open?'open':''}"><button class="gsqh" data-act="gsopen" data-id="${q.id}"><img src="${imgU(q.img)}" alt=""><span><b>${gsDayLbl(q.d)}${q.ders?' · '+esc(q.ders):''}</b><small>Cevap: ${esc(k?.cevap||'–')} · ${S.ans}/${S.n} cevapladı${q.acik?' · 🔓 açıldı':''}</small></span><span class="gsst"><em class="ok">✓${S.dog}</em><em class="no">✗${S.yan}</em>${S.bek?`<em class="wt">?${S.bek}</em>`:''}</span></button>
+    ${open?`<div class="gsqb"><button class="gsimg" data-act="gsview" data-id="${q.id}"><img src="${imgU(q.img)}" alt="Soru"><span>🔍 Büyüt</span></button>${k?.cozum?`<p class="demo">💡 ${esc(k.cozum)}</p>`:''}
       <ul class="gslist">${S.R.sort((a,b)=>(b.c?1:0)-(a.c?1:0)||(a.c?.at||0)-(b.c?.at||0)).map(r=>`<li class="${r.ok===true?'ok':r.ok===false?'no':r.c?'wt':'nil'}"><div class="gsn"><b>${esc(r.name)}</b>${r.c?`<span><em class="gsa">${esc(r.c.cevap)}</em> · ${hhmm(r.c.at)}${r.c.d!==key(new Date(r.c.at))?' · '+short(key(new Date(r.c.at))):''}</span></div>${r.ok===true?'<i>✅</i>':r.ok===false?'<i>❌</i>':''}${gsSik(q)?'':`<span class="gsmk"><button data-act="gsmark" data-q="${q.id}" data-s="${r.sid}" data-v="1" class="${r.ok===true?'on':''}" aria-label="Doğru">✓</button><button data-act="gsmark" data-q="${q.id}" data-s="${r.sid}" data-v="0" class="${r.ok===false?'on':''}" aria-label="Yanlış">✗</button></span>`}`:'<span>henüz cevaplamadı</span></div>'}</li>`).join('')}</ul>
       <div class="row" style="gap:8px;flex-wrap:wrap">${q.acik?`<button class="btn sm gh" data-act="gsacik" data-id="${q.id}" data-v="0">🔒 Cevabı tekrar gizle</button>`:`<button class="btn sm" data-act="gsacik" data-id="${q.id}" data-v="1">🔓 Cevabı herkese aç</button>`}<button class="btn sm gh" data-act="gsdel" data-id="${q.id}" style="color:var(--bad)">Sil</button></div></div>`:''}</div>`}).join('');
   const today=(st.gs||[]).some(q=>q.d===TODAY);
@@ -1159,10 +1164,10 @@ function goalBoard(){const m=st.meta||{},lv=LV(),uni=m.uni1;const T=lv==='yks'?[
    7) PAZARTESİ KOÇ BRİFİNGİ
    ================================================================ */
 const BRK={yildiz:['🏅','Haftanın yıldızı','#f59e0b'],yukselen:['🚀','Yükselen','#16a34a'],istikrarli:['✅','İstikrarlı','#0ea5e9'],dusen:['⚠️','Düşen','#ea580c'],kayip:['😴','Ortadan kayboldu','#dc2626']};
-function briefRows(){const m0=monday(TODAY),lw=[add(m0,-7),add(m0,-1)],pw=[add(m0,-14),add(m0,-8)],mins=(id,[a,b])=>{let t=0,n=0;for(let k=a;k<=b;k=add(k,1)){const dd=st.days[id+'|'+k];if(!dd)continue;const v=sesOf({...dd,d:k}).reduce((s,x)=>s+Math.min(CAP,Math.max(0,(x.e||Date.now())-x.s))/6e4,0);t+=v;if(v>=20)n++}return{t,n}};
+const BRG={};function briefRows(){const m0=monday(TODAY),lw=[add(m0,-7),add(m0,-1)],pw=[add(m0,-14),add(m0,-8)],mins=(id,[a,b])=>{let t=0,n=0;for(let k=a;k<=b;k=add(k,1)){const dd=st.days[id+'|'+k];if(!dd)continue;const v=sesOf({...dd,d:k}).reduce((s,x)=>s+Math.min(CAP,Math.max(0,(x.e||Date.now())-x.s))/6e4,0);t+=v;if(v>=20)n++}return{t,n}};
   const R=segStu().map(x=>{const o=st.ov[x.id]||{},a=mins(x.id,lw),p=mins(x.id,pw),reps=Object.keys(o.reports||{}).filter(k=>k>=lw[0]&&k<=lw[1]).length,ex=(o.exams||[]).filter(e=>e.d>=lw[0]&&e.d<=lw[1]).sort((u,v)=>u.d<v.d?-1:1),prevEx=(o.exams||[]).filter(e=>e.d<lw[0]&&ex[0]&&etype(e)===etype(ex[0])).sort((u,v)=>u.d<v.d?-1:1).pop();
     const exD=ex.length&&prevEx?Math.round((total(ex[ex.length-1])-total(prevEx))*100)/100:null,dP=p.t>30?Math.round((a.t-p.t)/p.t*100):null;
-    let gap=null;try{const G=gapsFrom(x,(o.exams||[]).map((e,i)=>({...e,id:e.id||x.id+i})),[],[],{});gap=G.open[0]?.konu||null}catch{}
+    let gap=null;try{const gk=TODAY+'|'+(o.exams||[]).map(e=>(e.id||'')+':'+(e.konular||[]).length).join(',');BRG[x.id]?.k===gk?gap=BRG[x.id].v:(gap=gapsFrom(x,(o.exams||[]).map((e,i)=>({...e,id:e.id||x.id+i})),[],[],{}).open[0]?.konu||null,BRG[x.id]={k:gk,v:gap})}catch{}
     const cat=a.n<=2?'kayip':dP!=null&&dP<=-25?'dusen':dP!=null&&dP>=20?'yukselen':'istikrarli';return{x,a,p,reps,ex,exD,dP,gap,cat}});
   const top=R.filter(r=>r.cat!=='kayip').sort((u,v)=>v.a.t-u.a.t)[0];if(top&&top.a.t>=600)top.cat='yildiz';
   const ord={kayip:0,dusen:1,yildiz:2,yukselen:3,istikrarli:4};return{R:R.sort((u,v)=>ord[u.cat]-ord[v.cat]||v.a.t-u.a.t),lw}}
@@ -1211,14 +1216,14 @@ function srCard(){const L=dueWrongs();if(!L.length)return '';
   return `<div class="card sr"><div class="row sp"><div><h2>🔁 Bugün tekrar et</h2><p class="demo">${L.length} soru bugün yeniden karşına çıktı. Doğru çözdükçe aralık uzar: 1 → 3 → 7 → 15 gün.</p></div>${st.tab!=='yanlis'?`<button class="btn sm pri" data-act="tab" data-k="yanlis">Tekrara başla</button>`:''}</div></div>`}
 function srList(){const L=dueWrongs(),ro=st.role==='veli';if(!L.length)return '';
   return `<div class="card sr"><h2>🔁 Bugün tekrar et (${L.length})</h2><p class="demo">Soruyu önce çözmeye çalış, sonra cevabına bak. Doğru çözersen bir sonraki tekrar ${'<b>'}daha ileri bir güne${'</b>'} kayar; 4 kez doğru çözünce soru kapanır.</p>
-  <div class="wgrid">${L.map(w=>`<div class="wcard">${w.img?`<img src="${esc(w.img)}" alt="Soru" data-act="zoom" data-id="${esc(w.id)}">`:''}<div class="wb"><div><span class="sub">${esc(w.sub)}</span><b>${esc(w.topic||'')}</b></div><div class="row sp"><small class="no">${w.d?short(w.d):''}</small>${lvDots(w)}</div>
+  <div class="wgrid">${L.map(w=>`<div class="wcard">${w.img?`<img src="${esc(imgU(w.img))}" alt="Soru" data-act="zoom" data-id="${esc(w.id)}">`:''}<div class="wb"><div><span class="sub">${esc(w.sub)}</span><b>${esc(w.topic||'')}</b></div><div class="row sp"><small class="no">${w.d?short(w.d):''}</small>${lvDots(w)}</div>
   ${w.note?`<p style="margin:0">${esc(w.note)}</p>`:''}${ro?'':`<div class="row"><button class="btn sm go" data-act="srok" data-id="${esc(w.id)}">✓ Doğru çözdüm</button><button class="btn sm gh" data-act="srno" data-id="${esc(w.id)}">✗ Yine yanlış</button></div>`}</div></div>`).join('')}</div></div>`}
 function vWrongs(){const ro=st.role==='veli',subsIn=[...new Set(st.wrongs.map(w=>w.sub))];
   const list=st.wrongs.filter(w=>(st.wf!=='acik'||!w.solved)&&(!st.wsub||w.sub===st.wsub));const open=st.wrongs.filter(w=>!w.solved).length;
   return `<main class="band"><div class="wrap grid"><section>${srList()}<div class="card"><div class="row sp"><div><h2>Yanlış defteri</h2><p class="demo">${st.wrongs.length} soru · ${open} tanesi henüz tekrar çözülmedi</p></div>
   <div class="row"><button class="tab" data-act="wf" data-k="acik" aria-pressed="${st.wf==='acik'}">Çözülmeyenler</button><button class="tab" data-act="wf" data-k="hepsi" aria-pressed="${st.wf!=='acik'}">Hepsi</button>
   ${subsIn.length>1?`<select data-act="wsub" aria-label="Derse göre"><option value="">Tüm dersler</option>${subsIn.map(s=>`<option ${st.wsub===s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''}</div></div>
-  ${list.length?`<div class="wgrid">${list.map(w=>`<div class="wcard${w.solved?' solved':''}">${w.img?`<img src="${esc(w.img)}" alt="Soru" data-act="zoom" data-id="${esc(w.id)}">`:''}<div class="wb">
+  ${list.length?`<div class="wgrid">${list.map(w=>`<div class="wcard${w.solved?' solved':''}">${w.img?`<img src="${esc(imgU(w.img))}" alt="Soru" data-act="zoom" data-id="${esc(w.id)}">`:''}<div class="wb">
     <div><span class="sub">${esc(w.sub)}</span><b>${esc(w.topic||'')}</b></div><small class="no">${w.d?short(w.d):''}${w.src?' · '+esc(w.src):''}${!w.solved?` · sonraki tekrar: <b>${wDue(w)<=TODAY?'bugün':short(wDue(w))}</b>`:''}</small>${w.rev?lvDots(w):''}
     ${w.note?`<p style="margin:0">${esc(w.note)}</p>`:''}${w.coachNote?`<p style="margin:0" class="ok">Koç: ${esc(w.coachNote)}</p>`:''}
     ${ro?'':`<div class="row"><button class="btn sm ${w.solved?'gh':'go'}" data-act="wsolve" data-id="${esc(w.id)}">${w.solved?'Tekrar aç':'Tekrar çözdüm ✓'}</button><button class="x" data-act="wdel" data-id="${esc(w.id)}" aria-label="Sil">×</button></div>`}
@@ -1235,7 +1240,7 @@ function vWrongs(){const ro=st.role==='veli',subsIn=[...new Set(st.wrongs.map(w=
 const SK=['Okul','Dershane','Etüt','Özel ders','Diğer'];
 function schedCard(){const L=st.scheds||[],ed=st.role!=='veli';
   return `<div class="card" id="schedcard"><h2>🏫 Okul / dershane ders programları</h2><p class="demo">${st.role==='ogrenci'?'Okulunun ya da dershanenin ders programının fotoğrafını yükle; istediğin zaman buradan açıp bakarsın. Koçun da görür, programını buna göre ayarlar.':'Öğrencinin yüklediği okul ve dershane programları. Fotoğrafa dokununca büyür.'}</p>
-  ${L.length?`<div class="scg">${L.map(x=>`<div class="sci"><button class="scimg" data-act="schedzoom" data-id="${esc(x.id)}" aria-label="${esc(x.kind||'')} programını büyüt"><img src="${esc(x.img)}" alt="${esc(x.kind||'Ders')} programı" loading="lazy"></button>
+  ${L.length?`<div class="scg">${L.map(x=>`<div class="sci"><button class="scimg" data-act="schedzoom" data-id="${esc(x.id)}" aria-label="${esc(x.kind||'')} programını büyüt"><img src="${esc(imgU(x.img))}" alt="${esc(x.kind||'Ders')} programı" loading="lazy"></button>
     <div class="row sp" style="align-items:center"><div><span class="chip">${esc(x.kind||'Program')}</span> <b>${esc(x.title||'')}</b><br><small class="no">${x.d?short(x.d):''} yüklendi</small></div>${ed?`<button class="x" data-act="scheddel" data-id="${esc(x.id)}" aria-label="Programı sil">×</button>`:''}</div></div>`).join('')}</div>`:`<p class="empty">Henüz ders programı yüklenmedi.</p>`}
   ${ed?`<form class="form" data-f="sched" data-key="sc${esc(st.sid)}" style="margin-top:12px"><label>Tür<select name="kind">${SK.map(k=>`<option>${k}</option>`).join('')}</select></label><label>Başlık (isteğe bağlı)<input name="title" placeholder="örn. 12-A 2. dönem"></label>
    <label class="wide btn" style="color:var(--red)">${st.simg?'✓ Fotoğraf seçildi · değiştir':'📷 Programın fotoğrafını çek / seç'}<input type="file" accept="image/*" hidden data-act="simg"></label>
@@ -1903,7 +1908,7 @@ function drawDecor(c,M,o){const s=M.TW/58;const R=ART.rngA(7);
   else if(o.k==='flw'){for(let i=0;i<3;i++){const x=o.x+(i-1)*5*s,y=o.y-2*s-(i%2)*2*s;c.strokeStyle='#4d7c0f';c.lineWidth=.8*s+.3;c.beginPath();c.moveTo(x,o.y);c.lineTo(x,y);c.stroke();c.fillStyle=o.c;c.beginPath();c.arc(x,y,1.8*s+.4,0,7);c.fill()}}
   else if(o.k==='rock'){c.fillStyle='#94a3b8';c.beginPath();c.ellipse(o.x,o.y-2*s,6*s,4*s,0,0,7);c.fill();c.fillStyle='#cbd5e1';c.beginPath();c.ellipse(o.x-1.5*s,o.y-3.2*s,3.2*s,2*s,0,0,7);c.fill()}
   else if(o.k==='mush'){c.fillStyle='#fef3c7';c.fillRect(o.x-1*s,o.y-5*s,2*s,5*s);c.fillStyle='#ef4444';c.beginPath();c.ellipse(o.x,o.y-5*s,4*s,2.6*s,0,Math.PI,0);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(o.x-1.2*s,o.y-6*s,.7*s,0,7);c.fill()}}
-const islandCache=new WeakMap();
+const BC=new Map(),bcGet=k=>BC.get(k),bcSet=(k,v)=>{BC.delete(k);BC.set(k,v);while(BC.size>8)BC.delete(BC.keys().next().value)},islandCache={get:cv=>bcGet('g'+cv._sig),set:(cv,v)=>bcSet('g'+cv._sig,v),delete(){}},treeCache={get:cv=>bcGet('t'+cv._sig),set:(cv,v)=>bcSet('t'+cv._sig,v),delete(){}};let forHold=0;
 const emoC=new Map();function emoSpr(e,px){const k=e+'|'+px;if(emoC.has(k))return emoC.get(k);const cv=document.createElement('canvas'),F=`${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui`;let g=cv.getContext('2d');g.font=F;const m=g.measureText(e),w=Math.ceil(Math.max(px*1.3,(m.width||px)+px*.4));cv.width=w;cv.height=Math.ceil(px*1.6);g=cv.getContext('2d');g.font=F;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(e,w/2,cv.height-px*.3);if(emoC.size>200)emoC.clear();emoC.set(k,cv);return cv}
 function aniAt(a,t){if(a.kind==='swim'){const u=t/4200+a.ph;return{x:a.c[0]+Math.cos(u)*a.rx,y:a.c[1]+Math.sin(u)*a.ry,dir:-Math.sin(u)>0?1:-1,mv:1,bob:Math.sin(t/300+a.ph)*.6}}
   if(a.kind!=='walk')return{x:a.x,y:a.y,dir:-1,mv:0,bob:Math.sin(t/700+a.ph)*.8,zy:a.zy};
@@ -1921,20 +1926,24 @@ function drawIsland(cv,t){const M=cv._m;if(!M)return;const c=cv.getContext('2d')
     if(M.rainbow&&day){const cx=W/2,cy=M.OY+M.N*M.TH*.55,r=Math.min(W*.46,M.N*M.TW*.6);['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#8b5cf6'].forEach((col,i)=>{c.strokeStyle=col;c.globalAlpha=.22;c.lineWidth=Math.max(3,r*.035);c.beginPath();c.arc(cx,cy,r-i*c.lineWidth,Math.PI,0);c.stroke()});c.globalAlpha=1}}
   let base=islandCache.get(cv);if(!base){base=document.createElement('canvas');base.width=Math.round(W*dpr);base.height=Math.round(H*dpr);const g=base.getContext('2d');g.scale(dpr,dpr);drawGround(g,M);M.decor.forEach(o=>drawDecor(g,M,o));
     g.imageSmoothingQuality='high';if(M.static){M.items.slice().sort((p,q)=>p.y-q.y).forEach(it=>{const s=spr(it.sp,px,dpr,it.v,it.dry);g.drawImage(s.cv,it.x-s.ox,it.y-s.oy,s.W,s.H)})}islandCache.set(cv,base)}
-  c.drawImage(base,0,0,W,H);
+  const now0=performance.now(),busyPop=st.fPop&&now0-st.fPop.t0<950,busyJig=st.fJig&&st.fJig.cv===cv&&now0-st.fJig.t0<750,bake=!M.static&&!busyPop&&!busyJig;
+  if(bake){let tb=treeCache.get(cv);if(!tb){tb=document.createElement('canvas');tb.width=base.width;tb.height=base.height;const g=tb.getContext('2d');g.drawImage(base,0,0);g.scale(dpr,dpr);g.imageSmoothingQuality='high';
+      M.items.slice().sort((p,q)=>p.y-q.y).forEach(it=>{const s=spr(it.sp,px,dpr,it.v||0,it.dry);g.drawImage(s.cv,it.x-s.ox,it.y-s.oy,s.W,s.H)});treeCache.set(cv,tb)}
+    c.drawImage(tb,0,0,W,H)}else c.drawImage(base,0,0,W,H);
   // göl pırıltısı
   if(M.pondC&&anim){for(let i=0;i<3;i++){const u=(t/2600+i/3)%1;c.strokeStyle=`rgba(255,255,255,${.45*(1-u)})`;c.lineWidth=1;c.beginPath();c.ellipse(M.pondC[0]-M.TW*.1,M.pondC[1]-M.TH*.15,M.TW*.15+u*M.TW*.5,M.TH*.1+u*M.TH*.35,0,0,7);c.stroke()}}
   const now=performance.now(),jg=st.fJig;
   const anis=M.ani.map(a=>{const p=aniAt(a,still&&!M.static?0:t);return{isAni:1,a,p,y:p.zy??p.y}});
-  if(!M.static){const pop=st.fPop,all=M.items.concat(M.sap?[{...M.sap,isSap:1}]:[],anis).sort((p,q)=>p.y-q.y);
+  if(!M.static){const pop=st.fPop,all=(bake?[]:M.items).concat(M.sap?[{...M.sap,isSap:1}]:[],anis).sort((p,q)=>p.y-q.y);
     for(const it of all){if(it.isAni){drawAni(c,M,it.a,it.p,dpr);continue}
       let sc=1,id=it.sp,v=it.v||0;if(it.isSap){const r=liveRem();id=growSp();sc=.3+.7*Math.min(1,r/TREE_MIN);v=0}
       if(pop&&it.t&&it.t.i>=pop.from){const p=Math.min(1,(now-pop.t0)/900);if(p<1)sc*=Math.max(.05,1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2))}
       let sw=still?0:Math.sin(t/950+it.x*.07)*.03,sy=1;if(jg&&it.t&&it.t.i===jg.i&&cv===jg.cv){const q=(now-jg.t0)/700;if(q<1){const d=Math.exp(-q*4);sw+=Math.sin(q*30)*.12*d;sy=1+Math.sin(q*22)*.08*d}}
       const s=spr(id,px,dpr,v,it.dry);c.save();c.translate(it.x,it.y);c.transform(sc,0,sw,sc*sy,0,0);c.drawImage(s.cv,-s.ox,-s.oy,s.W,s.H);c.restore();
       if(it.isSap&&!still){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.4;c.setLineDash([3,3]);c.lineDashOffset=-t/60;c.beginPath();c.ellipse(it.x,it.y,M.TW*.34,M.TH*.34,0,0,7);c.stroke();c.setLineDash([])}
-      if(anim&&SP[id]?.glow&&!it.isSap){for(let k=0;k<2;k++){const ph=t/600+it.x+k*2.1,a=(Math.sin(ph)+1)/2;if(a>.55){const sx=it.x+Math.sin(ph*1.3+k)*px*.28,sy2=it.y-px*(.45+.25*Math.cos(ph*.7+k));c.fillStyle=`rgba(255,255,240,${(a-.55)*2})`;c.beginPath();c.moveTo(sx,sy2-3);c.lineTo(sx+.8,sy2-.8);c.lineTo(sx+3,sy2);c.lineTo(sx+.8,sy2+.8);c.lineTo(sx,sy2+3);c.lineTo(sx-.8,sy2+.8);c.lineTo(sx-3,sy2);c.lineTo(sx-.8,sy2-.8);c.fill()}}}}}
+      if(!bake&&anim&&SP[id]?.glow&&!it.isSap){for(let k=0;k<2;k++){const ph=t/600+it.x+k*2.1,a=(Math.sin(ph)+1)/2;if(a>.55){const sx=it.x+Math.sin(ph*1.3+k)*px*.28,sy2=it.y-px*(.45+.25*Math.cos(ph*.7+k));c.fillStyle=`rgba(255,255,240,${(a-.55)*2})`;c.beginPath();c.moveTo(sx,sy2-3);c.lineTo(sx+.8,sy2-.8);c.lineTo(sx+3,sy2);c.lineTo(sx+.8,sy2+.8);c.lineTo(sx,sy2+3);c.lineTo(sx-.8,sy2+.8);c.lineTo(sx-3,sy2);c.lineTo(sx-.8,sy2-.8);c.fill()}}}}}
   else anis.sort((p,q)=>p.y-q.y).forEach(o=>drawAni(c,M,o.a,o.p,dpr));
+  if(bake&&anim){for(const it of M.items){if(!SP[it.sp]?.glow)continue;for(let k=0;k<2;k++){const ph=t/600+it.x+k*2.1,a=(Math.sin(ph)+1)/2;if(a>.55){const sx=it.x+Math.sin(ph*1.3+k)*px*.28,sy2=it.y-px*(.45+.25*Math.cos(ph*.7+k));c.fillStyle=`rgba(255,255,240,${(a-.55)*2})`;c.beginPath();c.moveTo(sx,sy2-3);c.lineTo(sx+.8,sy2-.8);c.lineTo(sx+3,sy2);c.lineTo(sx+.8,sy2+.8);c.lineTo(sx,sy2+3);c.lineTo(sx-.8,sy2+.8);c.lineTo(sx-3,sy2);c.lineTo(sx-.8,sy2-.8);c.fill()}}}}
   // kelebekler ve kuşlar
   if(anim&&day){M.bfl.forEach(b=>{const x=b.x+Math.sin(t/900+b.ph)*M.TW*.9+Math.sin(t/330+b.ph)*3,y=b.y-M.TW*.55+Math.cos(t/1100+b.ph)*M.TH*.7,fl=Math.abs(Math.sin(t/90+b.ph)),s=Math.max(2.2,M.TW*.07);c.fillStyle=b.c;c.beginPath();c.ellipse(x-s*.55*fl,y,s*fl,s*.7,-.4,0,7);c.ellipse(x+s*.55*fl,y,s*fl,s*.7,.4,0,7);c.fill();c.fillStyle='#1f2937';c.fillRect(x-.4,y-s*.6,.8,s*1.2)});
     if(M.season!=='kis'||true){for(let i=0;i<2;i++){const per=16000+i*5000,u=((t+i*7000)%per)/per;if(u>.75)continue;const f=u/.75,x=-20+f*(W+40),y=M.OY*(.25+i*.18)+Math.sin(f*9+i)*6,fl=Math.sin(t/140+i*2)*.9;c.strokeStyle='rgba(30,41,59,.65)';c.lineWidth=1.3;c.lineCap='round';c.beginPath();c.moveTo(x-6,y-3*fl);c.quadraticCurveTo(x-3,y-4*fl-1,x,y);c.quadraticCurveTo(x+3,y-4*fl-1,x+6,y-3*fl);c.stroke()}}}
@@ -1950,14 +1959,15 @@ const spr=(id,px,k,v=0,dry=0)=>{const s=ART.sprite(id,Math.round(px*k),v,dry);re
 const devK=el=>{const dp=Math.min(3,devicePixelRatio||1),w=el?.clientWidth||0;return w?Math.max(1,Math.min(4,w*dp/(el._lw||w))):Math.max(2,dp)};
 let forRaf=0,forLast=0;const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function mountForests(){if(!st.F)return;const dpr=Math.min(4,Math.max(2,devicePixelRatio||1));
-  document.querySelectorAll('canvas[data-island]').forEach(cv=>{const M=islandModel(cv);cv._lw=M.W;cv.style.aspectRatio=M.W+'/'+M.H;cv.style.maxWidth=`min(100%,${M.mode==='mini'?600:760}px,calc(${M.mode==='mini'?42:64}vh * ${(M.W/M.H).toFixed(3)}))`;cv.style.marginInline='auto';const k=Math.min(devK(cv)*(M.mode==='mini'?1.5:2.2),4096/M.W,Math.sqrt(8e6/(M.W*M.H)));cv._m=M;cv._d=k;cv.width=Math.round(M.W*k);cv.height=Math.round(M.H*k);cv.style.aspectRatio=M.W+'/'+M.H;islandCache.delete(cv);drawIsland(cv,performance.now())});
+  document.querySelectorAll('canvas[data-island]').forEach(cv=>{const M=islandModel(cv);cv._lw=M.W;cv.style.aspectRatio=M.W+'/'+M.H;cv.style.maxWidth=`min(100%,${M.mode==='mini'?600:760}px,calc(${M.mode==='mini'?42:64}vh * ${(M.W/M.H).toFixed(3)}))`;cv.style.marginInline='auto';const k=Math.min(devK(cv)*(M.mode==='mini'?1.5:2.2),4096/M.W,Math.sqrt(8e6/(M.W*M.H)));cv._m=M;cv._d=k;cv.width=Math.round(M.W*k);cv.height=Math.round(M.H*k);cv.style.aspectRatio=M.W+'/'+M.H;cv._sig=[cv.dataset.island,M.mode,M.W,M.H,k.toFixed(4),M.season,M.night,M.static,M.rainbow,M.N,M.decor.length,M.items.map(i=>i.sp+'.'+(i.v||0)+(i.dry?'d':'')+'@'+Math.round(i.x)+','+Math.round(i.y)).join(';')].join('|');drawIsland(cv,performance.now())});
   document.querySelectorAll('canvas[data-sap]').forEach(cv=>{cv._lw=260;const k=devK(cv);cv._d=k;cv.width=Math.round(260*k);cv.height=Math.round(230*k);drawSap(cv,performance.now())});
   document.querySelectorAll('canvas[data-thumb]').forEach(cv=>{const id=cv.dataset.thumb,px=+cv.dataset.px||56,sz=Math.round(px*1.25),k=dpr;cv.width=sz*k;cv.height=sz*k;const g=cv.getContext('2d');g.scale(k,k);g.imageSmoothingQuality='high';
     g.fillStyle=cv.dataset.lock?'rgba(148,163,184,.35)':'#b5ec46';g.beginPath();g.moveTo(sz/2,sz-px*.34);g.lineTo(sz/2+px*.5,sz-px*.1);g.lineTo(sz/2,sz+px*.14);g.lineTo(sz/2-px*.5,sz-px*.1);g.fill();
     const s=spr(id,px*.95,k);g.save();if(cv.dataset.lock)g.filter='brightness(0) opacity(.45)';g.drawImage(s.cv,sz/2-s.ox,sz-px*.12-s.oy,s.W,s.H);g.restore()});
   if(!forRaf&&!RM()&&document.querySelector('canvas[data-island],canvas[data-sap]'))forRaf=requestAnimationFrame(forLoop)}
 function forLoop(t){const L=document.querySelectorAll('canvas[data-island],canvas[data-sap]');if(!L.length){forRaf=0;return}
-  if(t-forLast>(L.length&&L[0].width*L[0].height>5e6?55:40)){forLast=t;L.forEach(cv=>cv.dataset.sap!==undefined?drawSap(cv,t):cv._m&&(!cv._m.static||cv._m.season==='kis'||cv._m.night||true)&&drawIsland(cv,t))}forRaf=requestAnimationFrame(forLoop)}
+  if(!document.hidden&&performance.now()>forHold&&t-forLast>(L[0].width*L[0].height>5e6?60:42)){forLast=t;const vh=innerHeight;L.forEach(cv=>{const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;cv.dataset.sap!==undefined?drawSap(cv,t):cv._m&&drawIsland(cv,t)})}forRaf=requestAnimationFrame(forLoop)}
+addEventListener('pointerdown',()=>{forHold=performance.now()+450},{capture:true,passive:true});
 document.addEventListener('click',e=>{const cv=e.target.closest?.('canvas[data-island=full]');if(!cv||!cv._m)return;const M=cv._m,r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*M.W,y=(e.clientY-r.top)/r.height*M.H;
   let best=null;const px=Math.max(10,Math.round(M.TW*1.45));for(const it of M.items){const h=px*.9,w=px*.42;if(x>it.x-w&&x<it.x+w&&y<it.y+2&&y>it.y-h){if(!best||it.y>best.y)best=it}}
   const out=document.querySelector('[data-finfo]');if(best){st.fJig={i:best.t.i,t0:performance.now(),cv};try{navigator.vibrate?.(8)}catch{}}if(!out)return;if(!best){out.textContent='Bir bitkiye dokun, ne zaman diktiğini gör.';return}
